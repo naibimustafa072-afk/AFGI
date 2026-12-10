@@ -1,6 +1,6 @@
 # AFGI Global Collaboration Platform
 
-The AFGI website is built with the Next.js App Router and Supabase. It keeps the existing editorial visual system and supports English, German, Dari, and Pashto, including RTL layout for Dari and Pashto.
+The AFGI website is built with the Next.js App Router and Supabase. It keeps the existing editorial visual system and provides English, German, Dari, Pashto, French, Arabic, Chinese, and Russian, with RTL layout for Dari, Pashto, and Arabic.
 
 ## Local development
 
@@ -19,7 +19,9 @@ The site can render its public pages without Supabase configured, but authentica
 
 ## Supabase setup
 
-1. Create a Supabase project and run `supabase/migrations/20261210170000_global_contributor_registry.sql` in the SQL Editor (or apply it with the Supabase CLI).
+1. Create a Supabase project and apply the migrations in order:
+   - `supabase/migrations/20261210170000_global_contributor_registry.sql`
+   - `supabase/migrations/20261210190000_global_engagement.sql`
 2. In Authentication settings, set the site URL to the production site and add these redirect URLs:
    - `http://localhost:3000/auth/callback`
    - `https://afgiglobal.org/auth/callback`
@@ -36,7 +38,11 @@ The site can render its public pages without Supabase configured, but authentica
 
 Engineer registration uses Supabase email/password authentication. A database trigger creates a private, pending profile after signup. The contributor confirms their email, and an administrator reviews the profile before it appears in the public directory. CV links and contact emails are kept in a separate RLS-protected table; approved profiles publish only their professional summary and optional portfolio URL. The shareable SVG badge resolves only for approved public profiles.
 
-Partner institutions, blueprint submissions, collaboration inquiries, and coordination meetings have dedicated tables and admin review surfaces. Public submission flows for partners and blueprints can be added as the next platform increment.
+Partner institutions, blueprint submissions, collaboration inquiries, and coordination meetings have authenticated submission flows and admin review surfaces. Public partner, blueprint, Academy, and Observatory views expose only approved or published fields through dedicated database views. Charter signatories are published immediately after explicit consent and receive a verifiable SVG certificate. Blueprint votes use a browser-generated identifier and local storage to discourage repeat votes; this is not abuse-proof rate limiting.
+
+The homepage showcase video is optional. Set `NEXT_PUBLIC_AFGI_VISION_VIDEO_URL` to a YouTube or Vimeo URL to enable it; the embed is loaded only after a visitor opens the video. Observatory metrics are intentionally empty until an administrator enters values with an HTTPS source and observation date.
+
+The language dictionaries are maintained in `lib/translations.ts`, `lib/feature-translations.ts`, `lib/i18n.ts`, and `lib/new-language-translations.ts`. Add interface text to the dictionaries rather than hardcoding it in page components.
 
 ## Deployment
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
+import VideoShowcase from "@/components/video-showcase";
 
 type PortalType = "expert" | "organization" | "partner" | "investor";
 type ActivePortal = { type: PortalType; module?: string };
@@ -100,6 +101,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <VideoShowcase />
 
       <section className="intro-section section" id="platform">
         <div className="container intro-layout">

@@ -18,26 +18,31 @@ export function SiteHeader() {
             <small>{t("brand_descriptor")}</small>
           </span>
         </Link>
-        <button
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? t("menu_close") : t("menu_open")}
-          className="menu-button"
-          onClick={() => setMenuOpen((open) => !open)}
-          type="button"
-        >
-          <span /><span /><span />
-        </button>
         <div className={`nav-links${menuOpen ? " is-open" : ""}`}>
           <Link href="/#platform" onClick={() => setMenuOpen(false)}>{t("nav_platform")}</Link>
           <Link href="/#master-plan" onClick={() => setMenuOpen(false)}>{t("nav_master_plan")}</Link>
           <Link href="/network/engineers" onClick={() => setMenuOpen(false)}>{t("module_experts")}</Link>
           <Link href="/#projects" onClick={() => setMenuOpen(false)}>{t("nav_projects")}</Link>
           <Link href="/#sectors" onClick={() => setMenuOpen(false)}>{t("nav_sectors")}</Link>
+          <Link href="/charter" onClick={() => setMenuOpen(false)}>{t("nav_charter")}</Link>
+          <Link href="/network/partners" onClick={() => setMenuOpen(false)}>{t("nav_partners")}</Link>
+          <Link href="/innovation" onClick={() => setMenuOpen(false)}>{t("nav_innovation")}</Link>
           <Link href="/manifesto" onClick={() => setMenuOpen(false)}>{t("home_manifesto_title")}</Link>
-          <LanguageSwitcher />
           <Link className="nav-cta" href="/network/engineers/register" onClick={() => setMenuOpen(false)}>
             {t("join_expert")}
           </Link>
+        </div>
+        <div className="nav-actions">
+          <LanguageSwitcher />
+          <button
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? t("menu_close") : t("menu_open")}
+            className="menu-button"
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </nav>
     </header>
@@ -66,6 +71,12 @@ export function SiteFooter() {
           <p className="footer-label">{t("quick_links")}</p>
           <Link href="/manifesto">{t("manifesto_title")}</Link>
           <Link href="/network/engineers">{t("module_experts")}</Link>
+          <Link href="/network/partners">{t("nav_partners")}</Link>
+          <Link href="/charter">{t("nav_charter")}</Link>
+          <Link href="/innovation">{t("nav_innovation")}</Link>
+          <Link href="/academy">{t("nav_academy")}</Link>
+          <Link href="/observatory">{t("nav_observatory")}</Link>
+          <Link href="/press">{t("nav_press")}</Link>
           <Link href="/admin">{t("admin_title")}</Link>
         </div>
       </div>

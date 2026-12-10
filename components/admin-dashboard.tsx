@@ -3,8 +3,11 @@
 import { useLanguage } from "@/components/language-provider";
 import {
   reviewBlueprint,
+  reviewAcademySession,
+  reviewCharterSignatory,
   reviewEngineer,
   reviewPartner,
+  saveObservatoryMetric,
   scheduleMeeting,
   signOut,
   updateInquiryStatus
@@ -14,7 +17,10 @@ import type {
   CollaborationInquiry,
   CoordinationMeeting,
   AdminCountryParticipation,
+  AcademySession,
+  CharterSignatory,
   EngineerProfile,
+  ObservatoryMetric,
   PartnerInstitution,
   ReviewStatus
 } from "@/lib/database.types";
@@ -31,6 +37,9 @@ type Props = {
   inquiries?: CollaborationInquiry[];
   meetings?: CoordinationMeeting[];
   countryStats?: AdminCountryParticipation[];
+  charterSignatories?: CharterSignatory[];
+  academySessions?: AcademySession[];
+  observatoryMetrics?: ObservatoryMetric[];
 };
 
 function ReviewActions({
@@ -65,7 +74,10 @@ export function AdminDashboard({
   blueprints = [],
   inquiries = [],
   meetings = [],
-  countryStats = []
+  countryStats = [],
+  charterSignatories = [],
+  academySessions = [],
+  observatoryMetrics = []
 }: Props) {
   const { t, locale } = useLanguage();
 
@@ -81,6 +93,7 @@ export function AdminDashboard({
   const pendingPartners = partners.filter((partner) => partner.status === "pending");
   const pendingBlueprints = blueprints.filter((blueprint) => blueprint.status === "pending");
   const activeInquiries = inquiries.filter((inquiry) => inquiry.status !== "closed");
+  const pendingAcademySessions = academySessions.filter((session) => session.status === "pending");
 
   return (
     <section className="app-section app-page">
@@ -95,6 +108,7 @@ export function AdminDashboard({
           <AdminStat label={t("admin_partners")} value={partners.length} />
           <AdminStat label={t("admin_inquiries")} value={activeInquiries.length} />
           <AdminStat label={t("admin_countries")} value={countryStats.length} />
+          <AdminStat label={t("charter_total_signatories")} value={charterSignatories.filter((item) => item.status === "approved").length} />
         </div>
 
         <section className="admin-panel">
@@ -107,6 +121,71 @@ export function AdminDashboard({
               </tr>)}</tbody>
             </table>
           )}
+        </section>
+
+        <section className="admin-panel">
+          <h2 className="admin-section-title">{t("admin_charter_signatories")}</h2>
+          {charterSignatories.length === 0 ? <p className="small-note">{t("no_pending")}</p> : (
+            <table className="admin-table"><thead><tr><th>{t("form_name")}</th><th>{t("discipline")} / {t("country")}</th><th>{t("admin_status")}</th><th>{t("admin_review")}</th></tr></thead>
+              <tbody>{charterSignatories.map((signatory) => (
+                <tr key={signatory.id}>
+                  <td>{signatory.full_name}<p>{new Date(signatory.signed_at).toLocaleDateString(locale)}</p></td>
+                  <td>{signatory.discipline}<p>{signatory.country_code}</p></td>
+                  <td>{t(`status_${signatory.status}`)}</td>
+                  <td><ReviewActions action={reviewCharterSignatory} id={signatory.id} t={t} /></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </section>
+
+        <section className="admin-panel">
+          <h2 className="admin-section-title">{t("admin_academy_sessions")}</h2>
+          {pendingAcademySessions.length === 0 ? <p className="small-note">{t("no_pending")}</p> : (
+            <table className="admin-table"><thead><tr><th>{t("academy_session_title")}</th><th>{t("academy_session_type")}</th><th>{t("academy_session_date")}</th><th>{t("admin_review")}</th></tr></thead>
+              <tbody>{pendingAcademySessions.map((session) => (
+                <tr key={session.id}>
+                  <td>{session.title}<p>{session.description}</p></td>
+                  <td>{t(`academy_type_${session.session_type}`)}</td>
+                  <td><time dateTime={session.starts_at}>{new Date(session.starts_at).toLocaleString(locale)}</time></td>
+                  <td><ReviewActions action={reviewAcademySession} id={session.id} t={t} /></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </section>
+
+        <section className="admin-panel">
+          <h2 className="admin-section-title">{t("admin_observatory_metrics")}</h2>
+          {observatoryMetrics.length > 0 && (
+            <table className="admin-table"><thead><tr><th>{t("admin_metric")}</th><th>{t("admin_value")}</th><th>{t("admin_source")}</th><th>{t("admin_status")}</th></tr></thead>
+              <tbody>{observatoryMetrics.map((metric) => (
+                <tr key={metric.id}>
+                  <td>{t(`observatory_metric_${metric.metric_key}`)}</td>
+                  <td>{metric.value.toLocaleString(locale)} {metric.unit}</td>
+                  <td><a href={metric.source_url} rel="noreferrer" target="_blank">{metric.source_title} ↗</a></td>
+                  <td>{t(metric.is_published ? "status_published" : "status_draft")}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+          <form action={saveObservatoryMetric} className="admin-meeting-form app-form">
+            <div className="app-form-grid">
+              <label>{t("admin_metric")} *
+                <select defaultValue="" name="metric_key" required>
+                  <option disabled value="">{t("country_select")}</option>
+                  {(["solar", "wind", "water", "transit"] as const).map((key) => <option key={key} value={key}>{t(`observatory_metric_${key}`)}</option>)}
+                </select>
+              </label>
+              <label>{t("admin_value")} *<input min="0" name="value" required step="any" type="number" /></label>
+              <label>{t("admin_unit")} *<input maxLength={32} name="unit" required /></label>
+              <label>{t("admin_observed_on")} *<input name="observed_on" required type="date" /></label>
+              <label className="wide">{t("admin_source")} *<input maxLength={180} name="source_title" required /></label>
+              <label className="wide">{t("admin_source_url")} *<input name="source_url" required type="url" /></label>
+              <label className="admin-publish-control"><input name="is_published" type="checkbox" />{t("admin_publish_metric")}</label>
+            </div>
+            <button className="app-button" type="submit">{t("admin_save_metric")}</button>
+          </form>
         </section>
 
         <section className="admin-panel">

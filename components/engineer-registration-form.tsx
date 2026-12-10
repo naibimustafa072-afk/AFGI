@@ -83,7 +83,7 @@ export default function EngineerRegistrationForm() {
             <option value="hybrid">{t("hybrid")}</option>
           </select>
         </label>
-        <label className="wide">{t("expertise")}<input maxLength={1000} name="expertise" placeholder="Rail systems, geotechnics, renewable energy" /></label>
+        <label className="wide">{t("expertise")}<input maxLength={1000} name="expertise" placeholder={t("expertise_example")} /></label>
         <label>{t("portfolio_url")}<input name="portfolio_url" type="url" /></label>
         <label>{t("cv_url")}<input name="cv_url" type="url" /></label>
         <label className="wide">{t("bio")}<textarea maxLength={1200} name="bio" rows={4} /></label>

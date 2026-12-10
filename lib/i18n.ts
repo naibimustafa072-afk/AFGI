@@ -1,8 +1,10 @@
-import { translations, type Locale, type TranslationKey } from "@/lib/translations";
+import { featureTranslations } from "@/lib/feature-translations";
+import { newLanguageTranslations } from "@/lib/new-language-translations";
+import { translations, type Locale } from "@/lib/translations";
 
-const additionalTranslations: Record<Locale, Record<string, string>> = {
+const additionalTranslations: Partial<Record<Locale, Record<string, string>>> = {
   en: {
-    hero_subtitle: "A global platform connecting experts, companies, investors, and development institutions to pursue real opportunities across all sectors in Afghanistan through international cooperation, engineering, innovation, and sustainable investment.",
+    hero_subtitle: "A global platform connecting experts, companies, investors, and development institutions to identify and pursue real development opportunities across all sectors in Afghanistan through international cooperation, engineering, innovation, and sustainable investment.",
     manifesto_label: "Vision 2040 · Open Charter",
     manifesto_title: "A connected future, built together.",
     manifesto_intro: "We believe Afghanistan's next chapter can be shaped by people who share knowledge, build trust, and collaborate across borders.",
@@ -90,7 +92,7 @@ const additionalTranslations: Record<Locale, Record<string, string>> = {
     auth_password_min: "Use at least 10 characters for your password."
   },
   de: {
-    hero_subtitle: "Eine globale Plattform, die Fachleute, Unternehmen, Investoren und Entwicklungsinstitutionen verbindet, um durch internationale Zusammenarbeit, Ingenieurwesen, Innovation und nachhaltige Investitionen konkrete Entwicklungschancen in allen Sektoren Afghanistans zu erschließen.",
+    hero_subtitle: "Eine globale Plattform, die Fachleute, Unternehmen, Investoren und Entwicklungsinstitutionen verbindet, um durch internationale Zusammenarbeit, Ingenieurwesen, Innovation und nachhaltige Investitionen konkrete Entwicklungsmöglichkeiten in allen Sektoren Afghanistans zu identifizieren und zu verfolgen.",
     manifesto_label: "Vision 2040 · Offene Charta",
     manifesto_title: "Eine vernetzte Zukunft, gemeinsam gestaltet.",
     manifesto_intro: "Wir glauben, dass Afghanistans nächstes Kapitel von Menschen gestaltet werden kann, die Wissen teilen, Vertrauen schaffen und über Grenzen hinweg zusammenarbeiten.",
@@ -144,8 +146,8 @@ const additionalTranslations: Record<Locale, Record<string, string>> = {
     sector_water_resources: "Wasserressourcen", sector_digital_tech: "Digitale Technologie", sector_urban_dev: "Stadtentwicklung",
     auth_password_min: "Das Passwort muss mindestens 10 Zeichen enthalten."
   },
-  fa: {
-    hero_subtitle: "یک پلتفرم جهانی برای پیوند کارشناسان، شرکت‌ها، سرمایه‌گذاران و نهادهای توسعه‌ای تا از راه همکاری بین‌المللی، مهندسی، نوآوری و سرمایه‌گذاری پایدار فرصت‌های واقعی را در همه بخش‌های افغانستان دنبال کنند.",
+  "fa-AF": {
+    hero_subtitle: "یک پلتفرم جهانی برای پیوند کارشناسان، شرکت‌ها، سرمایه‌گذاران و نهادهای توسعه‌ای تا از راه همکاری بین‌المللی، مهندسی، نوآوری و سرمایه‌گذاری پایدار فرصت‌های واقعی توسعه را در همه بخش‌های افغانستان شناسایی کرده و دنبال کنند.",
     manifesto_label: "چشم‌انداز ۲۰۴۰ · منشور باز",
     manifesto_title: "آینده‌ای پیوسته، با همکاری یکدیگر.",
     manifesto_intro: "باور داریم فصل بعدی افغانستان را کسانی می‌سازند که دانش را شریک می‌کنند، اعتماد می‌سازند و فراتر از مرزها همکاری می‌نمایند.",
@@ -200,7 +202,7 @@ const additionalTranslations: Record<Locale, Record<string, string>> = {
     auth_password_min: "گذرواژه باید دست‌کم ۱۰ نویسه داشته باشد."
   },
   ps: {
-    hero_subtitle: "یو نړیوال پلاتفورم چې متخصصین، شرکتونه، پانګه‌وال او پرمختیايي بنسټونه سره نښلوي، څو د نړیوالې همکارۍ، انجینرۍ، نوښت او دوامدارې پانګونې له لارې د افغانستان په ټولو سکتورونو کې رښتیني فرصتونه ومومي.",
+    hero_subtitle: "یو نړیوال پلاتفورم چې متخصصین، شرکتونه، پانګه‌وال او پرمختیايي بنسټونه سره نښلوي، څو د نړیوالې همکارۍ، انجینرۍ، نوښت او دوامدارې پانګونې له لارې د افغانستان په ټولو سکتورونو کې د پراختیا رښتینې فرصتونه وپېژني او تعقیب یې کړي.",
     manifesto_label: "د ۲۰۴۰ لیدلوری · پرانیستی منشور",
     manifesto_title: "یو تړلی راتلونکی، په ګډه جوړوو.",
     manifesto_intro: "موږ باور لرو چې د افغانستان راتلونکی فصل هغه خلک جوړولی شي چې پوهه شریکوي، باور رامنځته کوي او له پولو هاخوا همکاري کوي.",
@@ -257,8 +259,27 @@ const additionalTranslations: Record<Locale, Record<string, string>> = {
 };
 
 export function translate(locale: Locale, key: string): string {
-  const extras = additionalTranslations[locale] as Record<string, string>;
-  const base = translations[locale] as Record<TranslationKey, string>;
-  const english = translations.en as Record<TranslationKey, string>;
-  return extras[key] ?? base[key as TranslationKey] ?? english[key as TranslationKey] ?? key;
+  const generated = newLanguageTranslations[locale as keyof typeof newLanguageTranslations];
+  if (generated) {
+    const translated = generated[key];
+    if (!translated) throw new Error(`Missing AFGI translation key "${key}" for locale "${locale}".`);
+    return translated;
+  }
+
+  const localeBase: Partial<Record<Locale, Record<string, string>>> = {
+    en: translations.en,
+    de: translations.de,
+    "fa-AF": translations.fa,
+    ps: translations.ps
+  };
+  const translated = featureTranslations[locale]?.[key]
+    ?? additionalTranslations[locale]?.[key]
+    ?? localeBase[locale]?.[key];
+  if (translated) return translated;
+
+  const fallback = featureTranslations.en[key]
+    ?? additionalTranslations.en?.[key]
+    ?? translations.en[key as keyof typeof translations.en];
+  if (fallback) return fallback;
+  throw new Error(`Missing AFGI translation key "${key}" for locale "${locale}".`);
 }

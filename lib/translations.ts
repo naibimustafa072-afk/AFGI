@@ -77,5 +77,6 @@ export const translations = {
   }
 };
 
-export type Locale = keyof typeof translations;
+export const localeCodes = ["en", "de", "fa-AF", "ps", "fr", "ar", "zh", "ru"] as const;
+export type Locale = (typeof localeCodes)[number];
 export type TranslationKey = keyof typeof translations.en;

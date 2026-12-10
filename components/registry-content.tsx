@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { SocialCredentialShare } from "@/components/social-share";
 import type { PublicEngineerProfile } from "@/lib/database.types";
 
 export function RegisterPageContent({ children }: { children: ReactNode }) {
@@ -75,7 +76,7 @@ export function EngineerDirectory({
 }
 
 export function MemberProfileContent({ profile }: { profile: PublicEngineerProfile }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [copyMessage, setCopyMessage] = useState("");
   const initials = profile.full_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const profileUrl = typeof window === "undefined" ? `/member/${profile.id}` : window.location.href;
@@ -107,10 +108,11 @@ export function MemberProfileContent({ profile }: { profile: PublicEngineerProfi
         <h2 className="admin-section-title">{t("expertise")}</h2>
         <div className="tag-list">{profile.expertise.map((item) => <span key={item}>{item}</span>)}</div>
         <div className="profile-badge"><span aria-hidden="true">✓</span>{t("verified_contributor")}</div>
-        <a className="profile-share" href={`/member/${profile.id}/badge.svg`} download="afgi-global-contributor-badge.svg">{t("share_profile")} · SVG badge</a>
+        <a className="profile-share" href={`/member/${profile.id}/badge.svg?lang=${encodeURIComponent(locale)}`} download="afgi-global-contributor-badge.svg">{t("share_profile")} · {t("badge_download")}</a>
         {profile.portfolio_url && <p className="app-actions"><a className="inline-link" href={profile.portfolio_url} target="_blank" rel="noreferrer">{t("portfolio_url")} <span>↗</span></a></p>}
         <button className="profile-share" onClick={copyProfile} type="button">{t("copy_link")}</button>
         {copyMessage && <p className="app-form-status" role="status">{copyMessage}</p>}
+        <SocialCredentialShare title={`${profile.full_name} · ${t("verified_contributor")}`} />
       </div>
     </section>
   );

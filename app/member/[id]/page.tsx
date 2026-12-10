@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MemberProfileContent } from "@/components/registry-content";
+import { translate } from "@/lib/i18n";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { localeCodes, type Locale } from "@/lib/translations";
 
-type MemberPageProps = { params: Promise<{ id: string }> };
+type MemberPageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> };
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function getPublicProfile(id: string) {
@@ -20,18 +22,22 @@ async function getPublicProfile(id: string) {
   return data;
 }
 
-export async function generateMetadata({ params }: MemberPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: MemberPageProps): Promise<Metadata> {
   const { id } = await params;
   const profile = await getPublicProfile(id);
-  if (!profile) return { title: "Contributor profile | AFGI" };
+  const { lang } = await searchParams;
+  const locale: Locale = localeCodes.includes(lang as Locale) ? lang as Locale : "en";
+  if (!profile) return { title: translate(locale, "verified_contributor") };
+  const country = new Intl.DisplayNames([locale], { type: "region" }).of(profile.country) ?? profile.country;
+  const verifiedLabel = translate(locale, "verified_contributor");
 
   return {
-    title: `${profile.full_name} | AFGI Global Contributor`,
-    description: `${profile.discipline} contributor from ${profile.country}, verified by the AFGI Global Contributor Network.`,
+    title: `${profile.full_name} | ${verifiedLabel}`,
+    description: `${profile.discipline} · ${country} · ${verifiedLabel}`,
     openGraph: {
-      title: `${profile.full_name} | AFGI Global Contributor`,
-      description: `${profile.discipline} · ${profile.country}`,
-      images: [`/member/${profile.id}/badge.svg`]
+      title: `${profile.full_name} | ${verifiedLabel}`,
+      description: `${profile.discipline} · ${country}`,
+      images: [`/member/${profile.id}/badge.svg?lang=${locale}`]
     }
   };
 }
