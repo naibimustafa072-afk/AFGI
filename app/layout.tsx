@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LanguageProvider } from "@/components/language-provider";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import "leaflet/dist/leaflet.css";
 import "./app.css";
 import "../styles.css";
 
