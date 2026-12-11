@@ -41,7 +41,7 @@ Engineer registration uses Supabase email/password authentication. A database tr
 
 Partner institutions, blueprint submissions, collaboration inquiries, and coordination meetings have authenticated submission flows and admin review surfaces. Public partner, blueprint, Academy, and Observatory views expose only approved or published fields through dedicated database views. Charter signatories are published immediately after explicit consent and receive a verifiable SVG certificate. Blueprint votes use a browser-generated identifier and local storage to discourage repeat votes; this is not abuse-proof rate limiting.
 
-The homepage showcase video is optional. Set `NEXT_PUBLIC_AFGI_VISION_VIDEO_URL` to a YouTube or Vimeo URL to enable it; the embed is loaded only after a visitor opens the video. Observatory metrics are intentionally empty until an administrator enters values with an HTTPS source and observation date.
+The homepage showcase video is optional. Set `NEXT_PUBLIC_AFGI_VISION_VIDEO_URL` to a YouTube or Vimeo URL to enable it; the embed is loaded only after a visitor opens the video. The homepage's Afghanistan 2040 cinematic hero can use a direct HTTPS MP4 or WebM asset via `NEXT_PUBLIC_AFGI_HERO_VIDEO_URL`; its animated canvas panorama remains as the resilient fallback when no video is configured or playback fails. Observatory metrics are intentionally empty until an administrator enters values with an HTTPS source and observation date.
 
 ## Sovereign collaboration tools
 
