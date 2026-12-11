@@ -25,7 +25,7 @@ type ModuleCard = {
 
 const moduleCards: ModuleCard[] = [
   { symbol: "↗", title: "module_projects", description: "module_projects_desc", action: "learn_more", portal: "investor" },
-  { symbol: "⌖", title: "module_master", description: "module_master_desc", action: "view_network", href: "#master-plan" },
+  { symbol: "⌖", title: "module_master", description: "module_master_desc", action: "view_network", href: "/master-plan" },
   { symbol: "⌁", title: "module_engineering", description: "module_engineering_desc", action: "share_expertise", portal: "expert" },
   { symbol: "◎", title: "module_experts", description: "module_experts_desc", action: "register_expert", href: "/network/engineers/register" },
   { symbol: "◇", title: "module_investor", description: "module_investor_desc", action: "investor_inquiry", portal: "investor" },

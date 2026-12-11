@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { DigitalTwin } from "@/components/sovereign-tools";
+import { LeafletDigitalTwin } from "@/components/leaflet-digital-twin";
 
 export const metadata: Metadata = {
   title: "National Digital Twin | AFGI",
-  description: "Explore a conceptual, interactive 3D terrain view of Afghanistan's infrastructure and resource systems."
+  description: "Explore Afghanistan through a zoomable Leaflet map with provincial dossiers and conceptual infrastructure layers."
 };
 
 export default function DigitalTwinPage() {
-  return <DigitalTwin />;
+  return <LeafletDigitalTwin />;
 }
