@@ -54,7 +54,8 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const copy = sovereignCopy[locale];
 
   return (
     <footer className="site-footer">
