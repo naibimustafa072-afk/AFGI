@@ -91,26 +91,28 @@ function drawScene(
   }
 
   function mountain(points: Array<[number, number]>, color: string, offset: number, snow = false) {
+    const ctx = context;
+    if (!ctx) return;
     const shift = parallax.x * width * offset * 0.018;
-    context.beginPath();
-    context.moveTo(-width * 0.1, height);
-    for (const [x, y] of points) context.lineTo(x * width + shift, y * height + parallax.y * height * offset * 0.012);
-    context.lineTo(width * 1.1, height);
-    context.closePath();
-    context.fillStyle = color;
-    context.fill();
+    ctx.beginPath();
+    ctx.moveTo(-width * 0.1, height);
+    for (const [x, y] of points) ctx.lineTo(x * width + shift, y * height + parallax.y * height * offset * 0.012);
+    ctx.lineTo(width * 1.1, height);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
     if (snow) {
-      context.beginPath();
+      ctx.beginPath();
       for (let index = 0; index < points.length; index += 2) {
         const [x, y] = points[index];
         const next = points[Math.min(index + 1, points.length - 1)];
-        context.moveTo(x * width + shift, y * height + 4);
-        context.lineTo((x + next[0]) * width / 2 + shift, (y + next[1]) * height * 0.5);
-        context.lineTo(next[0] * width + shift, next[1] * height + 4);
+        ctx.moveTo(x * width + shift, y * height + 4);
+        ctx.lineTo((x + next[0]) * width / 2 + shift, (y + next[1]) * height * 0.5);
+        ctx.lineTo(next[0] * width + shift, next[1] * height + 4);
       }
-      context.strokeStyle = blueprint ? "rgba(136, 223, 239, .7)" : "rgba(244, 241, 220, .88)";
-      context.lineWidth = Math.max(1, width / 1100);
-      context.stroke();
+      ctx.strokeStyle = blueprint ? "rgba(136, 223, 239, .7)" : "rgba(244, 241, 220, .88)";
+      ctx.lineWidth = Math.max(1, width / 1100);
+      ctx.stroke();
     }
   }
 
