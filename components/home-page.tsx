@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { sovereignCopy } from "@/lib/sovereign-suite";
 import VideoShowcase from "@/components/video-showcase";
-import Afghanistan2040Scene from "@/components/afghanistan-2040-scene";
+import Afghanistan2040Visual from "@/components/afghanistan-2040-visual";
 
 type PortalType = "expert" | "organization" | "partner" | "investor";
 type ActivePortal = { type: PortalType; module?: string };
@@ -69,8 +69,8 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero hero-cinematic">
-        <Afghanistan2040Scene />
+      <section className="hero">
+        <Afghanistan2040Visual />
         <div className="hero-grid container">
           <div className="hero-copy">
             <p className="eyebrow"><span />{t("hero_eyebrow")}</p>
