@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLanguage, LanguageSwitcher } from "@/components/language-provider";
+import { sovereignCopy } from "@/lib/sovereign-suite";
 
 export function SiteHeader() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const copy = sovereignCopy[locale];
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -20,6 +22,8 @@ export function SiteHeader() {
         </Link>
         <div className={`nav-links${menuOpen ? " is-open" : ""}`}>
           <Link href="/#platform" onClick={() => setMenuOpen(false)}>{t("nav_platform")}</Link>
+          <Link href="/digital-twin" onClick={() => setMenuOpen(false)}>{copy.navTwin}</Link>
+          <Link href="/ai-copilot" onClick={() => setMenuOpen(false)}>{copy.navCopilot}</Link>
           <Link href="/#master-plan" onClick={() => setMenuOpen(false)}>{t("nav_master_plan")}</Link>
           <Link href="/network/engineers" onClick={() => setMenuOpen(false)}>{t("module_experts")}</Link>
           <Link href="/#projects" onClick={() => setMenuOpen(false)}>{t("nav_projects")}</Link>
@@ -50,7 +54,8 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const copy = sovereignCopy[locale];
 
   return (
     <footer className="site-footer">
@@ -72,6 +77,8 @@ export function SiteFooter() {
           <Link href="/manifesto">{t("manifesto_title")}</Link>
           <Link href="/network/engineers">{t("module_experts")}</Link>
           <Link href="/network/partners">{t("nav_partners")}</Link>
+          <Link href="/digital-twin">{copy.navTwin}</Link>
+          <Link href="/ai-copilot">{copy.navCopilot}</Link>
           <Link href="/charter">{t("nav_charter")}</Link>
           <Link href="/innovation">{t("nav_innovation")}</Link>
           <Link href="/academy">{t("nav_academy")}</Link>

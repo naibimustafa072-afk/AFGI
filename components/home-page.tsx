@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { sovereignCopy } from "@/lib/sovereign-suite";
 import VideoShowcase from "@/components/video-showcase";
 
 type PortalType = "expert" | "organization" | "partner" | "investor";
@@ -59,7 +60,8 @@ const inquirySectors = [
 ] as const;
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const sovereign = sovereignCopy[locale];
   const [activePortal, setActivePortal] = useState<ActivePortal | null>(null);
   const [activeRegion, setActiveRegion] = useState<(typeof regions)[number]>("central");
   const openPortal = (type: PortalType, module?: string) => setActivePortal({ type, module });
@@ -74,6 +76,7 @@ export default function HomePage() {
             <p className="hero-intro">{t("hero_subtitle")}</p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/manifesto">{t("manifesto_cta")} <span>→</span></Link>
+              <Link className="text-link" href="/ai-copilot">{sovereign.navCopilot} <span>↗</span></Link>
               <Link className="text-link" href="/network/engineers">{t("module_experts")} <span>↓</span></Link>
             </div>
             <p className="hero-note"><span className="status-dot" />{t("hero_status")}</p>

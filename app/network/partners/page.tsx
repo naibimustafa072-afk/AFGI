@@ -11,13 +11,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function PartnerDirectoryPage() {
-  if (!isSupabaseConfigured()) return <PartnerDirectoryContent configured={false} partners={[]} />;
+  if (!isSupabaseConfigured()) return <PartnerDirectoryContent configured={false} partners={[]} consortia={[]} />;
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("public_partner_institutions")
-    .select("*")
-    .order("name")
-    .limit(100);
+  const [{ data, error }, { data: consortia, error: consortiumError }] = await Promise.all([
+    supabase.from("public_partner_institutions").select("*").order("name").limit(100),
+    supabase.from("public_project_consortia").select("*").order("updated_at", { ascending: false }).limit(100)
+  ]);
 
   if (error) throw new Error(`Could not load approved partner institutions: ${error.message}`);
-  return <PartnerDirectoryContent configured partners={data ?? []} />;
+  if (consortiumError) throw new Error(`Could not load public consortium milestones: ${consortiumError.message}`);
+  return <PartnerDirectoryContent configured partners={data ?? []} consortia={consortia ?? []} />;
 }

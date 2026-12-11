@@ -22,6 +22,18 @@ async function getPublicProfile(id: string) {
   return data;
 }
 
+async function getContributorCredentialId(id: string) {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from("public_credential_verifications")
+    .select("id")
+    .eq("subject_user_id", id)
+    .eq("kind", "contributor")
+    .maybeSingle();
+  if (error) throw new Error(`Could not load contributor credential: ${error.message}`);
+  return data?.id ?? null;
+}
+
 export async function generateMetadata({ params, searchParams }: MemberPageProps): Promise<Metadata> {
   const { id } = await params;
   const profile = await getPublicProfile(id);
@@ -47,5 +59,6 @@ export default async function MemberProfilePage({ params }: MemberPageProps) {
   const profile = await getPublicProfile(id);
   if (!profile) notFound();
 
-  return <MemberProfileContent profile={profile} />;
+  const credentialId = await getContributorCredentialId(id);
+  return <MemberProfileContent profile={profile} credentialId={credentialId} />;
 }

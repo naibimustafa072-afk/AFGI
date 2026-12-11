@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { usePathname } from "next/navigation";
 import { translate } from "@/lib/i18n";
 import { localeCodes, type Locale } from "@/lib/translations";
+import { sovereignCopy } from "@/lib/sovereign-suite";
 
 type LanguageContextValue = {
   locale: Locale;
@@ -41,6 +42,14 @@ export function LanguageProvider({ children, initialLocale = "en" }: { children:
   }, []);
 
   useEffect(() => {
+    if (pathname === "/digital-twin" || pathname === "/ai-copilot") {
+      const copy = sovereignCopy[locale];
+      const title = pathname === "/digital-twin" ? copy.twinTitle : copy.copilotTitle;
+      const description = pathname === "/digital-twin" ? copy.twinIntro : copy.copilotIntro;
+      document.title = `${title} | AFGI`;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+      return;
+    }
     const routeKeys: Record<string, [string, string]> = {
       "/": ["page_title", "page_description"],
       "/manifesto": ["manifesto_title", "manifesto_page_intro"],
