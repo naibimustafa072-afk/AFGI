@@ -22,6 +22,7 @@ The site can render its public pages without Supabase configured, but authentica
 1. Create a Supabase project and apply the migrations in order:
    - `supabase/migrations/20261210170000_global_contributor_registry.sql`
    - `supabase/migrations/20261210190000_global_engagement.sql`
+   - `supabase/migrations/20261211200000_sovereign_suite.sql`
 2. In Authentication settings, set the site URL to the production site and add these redirect URLs:
    - `http://localhost:3000/auth/callback`
    - `https://afgiglobal.org/auth/callback`
@@ -41,6 +42,14 @@ Engineer registration uses Supabase email/password authentication. A database tr
 Partner institutions, blueprint submissions, collaboration inquiries, and coordination meetings have authenticated submission flows and admin review surfaces. Public partner, blueprint, Academy, and Observatory views expose only approved or published fields through dedicated database views. Charter signatories are published immediately after explicit consent and receive a verifiable SVG certificate. Blueprint votes use a browser-generated identifier and local storage to discourage repeat votes; this is not abuse-proof rate limiting.
 
 The homepage showcase video is optional. Set `NEXT_PUBLIC_AFGI_VISION_VIDEO_URL` to a YouTube or Vimeo URL to enable it; the embed is loaded only after a visitor opens the video. Observatory metrics are intentionally empty until an administrator enters values with an HTTPS source and observation date.
+
+## Sovereign collaboration tools
+
+The Digital Twin uses MapLibre GL JS from its public CDN, OpenFreeMap vector tiles, public AWS Terrain Tiles, and Esri World Imagery. No paid map key is required. These external services remain subject to their own availability, attribution, and usage terms; the displayed infrastructure lines and locations are conceptual and are not approved projects, surveys, or engineering designs. Investment estimates are left unassessed until sourced data is published.
+
+The Engineering Copilot is an offline, deterministic planning-template generator, not a live generative-AI service. It requires no API key and does not fetch current regulations or project data. Standards are candidate references for qualified professionals to validate; budget splits and roadmaps are starting points, not feasibility studies.
+
+Verified engineers can submit structured blueprints and peer reviews. Consortium proposals remain private to submitters and administrators until administrators publish a milestone as active or completed. Approved public contributors and blueprint authors receive unique credential verification pages with a LinkedIn sharing link; QR images are not generated. Matchmaking ranks approved public engineer profiles against exploratory prompts; it does not yet automatically match institutional partners. The Observatory simulator is user-calibrated arithmetic, not an economic forecast; source-attributed Observatory metrics remain empty until administrators publish verified sources.
 
 The language dictionaries are maintained in `lib/translations.ts`, `lib/feature-translations.ts`, `lib/i18n.ts`, and `lib/new-language-translations.ts`. Add interface text to the dictionaries rather than hardcoding it in page components.
 

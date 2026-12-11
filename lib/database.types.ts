@@ -56,6 +56,11 @@ export type BlueprintSubmission = {
   summary: string;
   repository_url: string;
   license: string;
+  province: string;
+  budget_estimate_eur: number | null;
+  timeline_months: number | null;
+  sustainability_score: number | null;
+  technical_abstract: string;
   status: ReviewStatus;
   created_at: string;
   updated_at: string;
@@ -115,8 +120,55 @@ export type BlueprintVote = {
 
 export type PublicBlueprint = Pick<
   BlueprintSubmission,
-  "id" | "title" | "sector" | "summary" | "repository_url" | "license" | "created_at"
+  "id" | "title" | "sector" | "summary" | "repository_url" | "license" | "created_at" |
+  "province" | "budget_estimate_eur" | "timeline_months" | "sustainability_score" | "technical_abstract"
 > & { vote_count: number };
+
+export type BlueprintPeerReview = {
+  id: string;
+  blueprint_id: string;
+  reviewer_id: string;
+  recommendation: "endorse" | "revise" | "decline";
+  technical_review: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PublicBlueprintPeerReview = Pick<
+  BlueprintPeerReview,
+  "id" | "blueprint_id" | "recommendation" | "technical_review" | "created_at"
+> & { reviewer_name: string; reviewer_discipline: string };
+
+export type ConsortiumStatus = "proposed" | "reviewing" | "active" | "completed" | "declined";
+
+export type ProjectConsortium = {
+  id: string;
+  submitted_by: string;
+  project_title: string;
+  province: string;
+  sector: string;
+  institutions: string;
+  technical_assistance: string;
+  status: ConsortiumStatus;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PublicProjectConsortium = Pick<
+  ProjectConsortium,
+  "id" | "project_title" | "province" | "sector" | "institutions" | "technical_assistance" | "status" | "created_at" | "updated_at"
+>;
+
+export type ContributorCredentialVerification = {
+  id: string;
+  subject_user_id: string;
+  blueprint_id: string | null;
+  kind: "contributor" | "blueprint_author";
+  verification_hash: string;
+  issued_at: string;
+  display_name: string;
+  blueprint_title: string | null;
+};
 
 export type AcademySession = {
   id: string;
@@ -142,6 +194,8 @@ export type ObservatoryMetric = {
   id: string;
   metric_key: "solar" | "wind" | "water" | "transit";
   value: number;
+  region: string;
+  sector: "general" | "energy" | "water" | "rail" | "digital" | "agriculture" | "minerals" | "education";
   unit: string;
   source_title: string;
   source_url: string;
@@ -153,7 +207,7 @@ export type ObservatoryMetric = {
 
 export type PublicObservatoryMetric = Pick<
   ObservatoryMetric,
-  "id" | "metric_key" | "value" | "unit" | "source_title" | "source_url" | "observed_on" | "updated_at"
+  "id" | "metric_key" | "value" | "region" | "sector" | "unit" | "source_title" | "source_url" | "observed_on" | "updated_at"
 >;
 
 export type Database = {
@@ -183,6 +237,11 @@ export type Database = {
         BlueprintSubmission,
         Pick<BlueprintSubmission, "submitted_by" | "title" | "sector" | "summary" | "repository_url" | "license"> & Partial<BlueprintSubmission>,
         Partial<Omit<BlueprintSubmission, "id" | "submitted_by" | "created_at" | "updated_at">>
+      >;
+      blueprint_peer_reviews: Table<
+        BlueprintPeerReview,
+        Pick<BlueprintPeerReview, "blueprint_id" | "reviewer_id" | "recommendation" | "technical_review"> & Partial<BlueprintPeerReview>,
+        Partial<Pick<BlueprintPeerReview, "recommendation" | "technical_review">>
       >;
       collaboration_inquiries: Table<
         CollaborationInquiry,
@@ -214,6 +273,16 @@ export type Database = {
         Pick<ObservatoryMetric, "metric_key" | "value" | "unit" | "source_title" | "source_url" | "observed_on" | "updated_by"> & Partial<ObservatoryMetric>,
         Partial<Omit<ObservatoryMetric, "id" | "updated_by" | "updated_at">>
       >;
+      project_consortia: Table<
+        ProjectConsortium,
+        Pick<ProjectConsortium, "submitted_by" | "project_title" | "province" | "sector" | "institutions" | "technical_assistance"> & Partial<ProjectConsortium>,
+        Partial<Pick<ProjectConsortium, "status">>
+      >;
+      contributor_credentials: Table<
+        { id: string; subject_user_id: string; blueprint_id: string | null; kind: "contributor" | "blueprint_author"; verification_hash: string; issued_at: string; revoked_at: string | null },
+        Record<string, never>,
+        Record<string, never>
+      >;
     };
     Views: {
       public_engineer_directory: {
@@ -244,6 +313,18 @@ export type Database = {
         Row: PublicPartnerInstitution;
         Relationships: [];
       };
+      public_blueprint_peer_reviews: {
+        Row: PublicBlueprintPeerReview;
+        Relationships: [];
+      };
+      public_project_consortia: {
+        Row: PublicProjectConsortium;
+        Relationships: [];
+      };
+      public_credential_verifications: {
+        Row: ContributorCredentialVerification;
+        Relationships: [];
+      };
     };
     Functions: {
       is_afgi_admin: { Args: Record<string, never>; Returns: boolean };
@@ -253,6 +334,7 @@ export type Database = {
       review_status: ReviewStatus;
       collaboration_status: CollaborationStatus;
       contributor_availability: Availability;
+      consortium_status: ConsortiumStatus;
     };
     CompositeTypes: Record<string, never>;
   };

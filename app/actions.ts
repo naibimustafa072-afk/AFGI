@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { CollaborationStatus, ReviewStatus } from "@/lib/database.types";
+import type { CollaborationStatus, ConsortiumStatus, ReviewStatus } from "@/lib/database.types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -87,6 +87,8 @@ export async function saveObservatoryMetric(formData: FormData) {
   const metricKey = formString(formData, "metric_key");
   const valueText = formString(formData, "value");
   const value = Number(valueText);
+  const region = formString(formData, "region");
+  const sector = formString(formData, "sector");
   const unit = formString(formData, "unit");
   const sourceTitle = formString(formData, "source_title");
   const sourceUrl = formString(formData, "source_url");
@@ -102,6 +104,8 @@ export async function saveObservatoryMetric(formData: FormData) {
   if (!["solar", "wind", "water", "transit"].includes(metricKey)
     || !valueText || !Number.isFinite(value) || value < 0
     || unit.length < 1 || unit.length > 32
+    || region.length < 2 || region.length > 80
+    || !["general", "energy", "water", "rail", "digital", "agriculture", "minerals", "education"].includes(sector)
     || sourceTitle.length < 3 || sourceTitle.length > 180
     || !source || source.protocol !== "https:" || sourceUrl.length > 2048
     || !parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== observedOn) {
@@ -112,13 +116,15 @@ export async function saveObservatoryMetric(formData: FormData) {
   const { error } = await supabase.from("observatory_metrics").upsert({
     metric_key: metricKey as "solar" | "wind" | "water" | "transit",
     value,
+    region,
+    sector: sector as "general" | "energy" | "water" | "rail" | "digital" | "agriculture" | "minerals" | "education",
     unit,
     source_title: sourceTitle,
     source_url: sourceUrl,
     observed_on: observedOn,
     is_published: formData.get("is_published") === "on",
     updated_by: user.id
-  }, { onConflict: "metric_key" });
+  }, { onConflict: "metric_key,region,sector" });
   if (error) throw new Error(`Could not save observatory metric: ${error.message}`);
   revalidatePath("/admin");
   revalidatePath("/observatory");
@@ -134,6 +140,19 @@ export async function updateInquiryStatus(formData: FormData) {
   const { error } = await supabase.from("collaboration_inquiries").update({ status }).eq("id", id);
   if (error) throw new Error(`Could not update inquiry: ${error.message}`);
   revalidatePath("/admin");
+}
+
+export async function updateConsortiumStatus(formData: FormData) {
+  const id = formString(formData, "id");
+  const status = formString(formData, "status") as ConsortiumStatus;
+  if (!isUuid(id) || !["reviewing", "active", "completed", "declined"].includes(status)) {
+    throw new Error("Invalid consortium status update.");
+  }
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("project_consortia").update({ status }).eq("id", id);
+  if (error) throw new Error(`Could not update consortium status: ${error.message}`);
+  revalidatePath("/admin");
+  revalidatePath("/network/partners");
 }
 
 export async function scheduleMeeting(formData: FormData) {

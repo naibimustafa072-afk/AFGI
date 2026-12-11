@@ -11,14 +11,20 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function InnovationPage() {
-  if (!isSupabaseConfigured()) return <InnovationContent configured={false} blueprints={[]} />;
+  if (!isSupabaseConfigured()) return <InnovationContent configured={false} blueprints={[]} reviews={[]} credentials={[]} />;
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("public_blueprint_showcase")
-    .select("*")
-    .order("vote_count", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ data, error }, { data: reviews, error: reviewsError }, { data: credentials, error: credentialsError }] = await Promise.all([
+    supabase.from("public_blueprint_showcase")
+      .select("*")
+      .order("vote_count", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("public_blueprint_peer_reviews").select("*").order("created_at", { ascending: false }).limit(500),
+    supabase.from("public_credential_verifications").select("*").eq("kind", "blueprint_author").limit(500)
+  ]);
 
   if (error) throw new Error(`Could not load open blueprints: ${error.message}`);
-  return <InnovationContent blueprints={data ?? []} configured />;
+  if (reviewsError) throw new Error(`Could not load blueprint peer reviews: ${reviewsError.message}`);
+  if (credentialsError) throw new Error(`Could not load public blueprint credentials: ${credentialsError.message}`);
+  return <InnovationContent blueprints={data ?? []} configured reviews={reviews ?? []} credentials={credentials ?? []} />;
 }

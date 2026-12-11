@@ -10,7 +10,8 @@ import {
   saveObservatoryMetric,
   scheduleMeeting,
   signOut,
-  updateInquiryStatus
+  updateInquiryStatus,
+  updateConsortiumStatus
 } from "@/app/actions";
 import type {
   BlueprintSubmission,
@@ -19,11 +20,13 @@ import type {
   AdminCountryParticipation,
   AcademySession,
   CharterSignatory,
+  ProjectConsortium,
   EngineerProfile,
   ObservatoryMetric,
   PartnerInstitution,
   ReviewStatus
 } from "@/lib/database.types";
+import { suiteLabels } from "@/lib/sovereign-suite";
 
 type PrivateDetails = { user_id: string; contact_email: string; cv_url: string | null };
 
@@ -40,6 +43,7 @@ type Props = {
   charterSignatories?: CharterSignatory[];
   academySessions?: AcademySession[];
   observatoryMetrics?: ObservatoryMetric[];
+  consortia?: ProjectConsortium[];
 };
 
 function ReviewActions({
@@ -77,9 +81,11 @@ export function AdminDashboard({
   countryStats = [],
   charterSignatories = [],
   academySessions = [],
-  observatoryMetrics = []
+  observatoryMetrics = [],
+  consortia = []
 }: Props) {
   const { t, locale } = useLanguage();
+  const copy = suiteLabels[locale];
 
   if (!configured) {
     return <AdminMessage title={t("admin_title")} message={t("admin_config")} />;
@@ -161,7 +167,7 @@ export function AdminDashboard({
             <table className="admin-table"><thead><tr><th>{t("admin_metric")}</th><th>{t("admin_value")}</th><th>{t("admin_source")}</th><th>{t("admin_status")}</th></tr></thead>
               <tbody>{observatoryMetrics.map((metric) => (
                 <tr key={metric.id}>
-                  <td>{t(`observatory_metric_${metric.metric_key}`)}</td>
+                  <td>{t(`observatory_metric_${metric.metric_key}`)}<p>{metric.region} · {metric.sector}</p></td>
                   <td>{metric.value.toLocaleString(locale)} {metric.unit}</td>
                   <td><a href={metric.source_url} rel="noreferrer" target="_blank">{metric.source_title} ↗</a></td>
                   <td>{t(metric.is_published ? "status_published" : "status_draft")}</td>
@@ -175,6 +181,15 @@ export function AdminDashboard({
                 <select defaultValue="" name="metric_key" required>
                   <option disabled value="">{t("country_select")}</option>
                   {(["solar", "wind", "water", "transit"] as const).map((key) => <option key={key} value={key}>{t(`observatory_metric_${key}`)}</option>)}
+                </select>
+              </label>
+              <label>{t("country")} / {copy.province} *<input defaultValue="National" maxLength={80} minLength={2} name="region" required /></label>
+              <label>{t("form_sector")} *
+                <select defaultValue="general" name="sector" required>
+                  <option value="general">{t("module_sectors")}</option>
+                  {(["energy", "water", "rail", "digital", "agriculture", "minerals", "education"] as const).map((sector) => (
+                    <option key={sector} value={sector}>{t(sector === "minerals" ? "sector_industry" : sector === "digital" ? "sector_digital" : `sector_${sector}`)}</option>
+                  ))}
                 </select>
               </label>
               <label>{t("admin_value")} *<input min="0" name="value" required step="any" type="number" /></label>
@@ -222,7 +237,8 @@ export function AdminDashboard({
           {pendingBlueprints.length === 0 ? <p className="small-note">{t("no_pending")}</p> : (
             <table className="admin-table"><thead><tr><th>{t("admin_blueprint_title")}</th><th>{t("admin_summary")}</th><th>{t("admin_repository_license")}</th><th>{t("admin_review")}</th></tr></thead>
               <tbody>{pendingBlueprints.map((blueprint) => <tr key={blueprint.id}>
-                <td>{blueprint.title}<p>{blueprint.sector}</p></td><td>{blueprint.summary}</td>
+                <td>{blueprint.title}<p>{blueprint.sector} · {blueprint.province}</p></td>
+                <td>{blueprint.summary}<p>{blueprint.technical_abstract}</p><p>{blueprint.budget_estimate_eur === null ? copy.notAssessed : `${blueprint.budget_estimate_eur.toLocaleString(locale)} EUR`} · {blueprint.timeline_months ?? "—"} {copy.months} · ESG {blueprint.sustainability_score ?? "—"}</p></td>
                 <td><a href={blueprint.repository_url} rel="noreferrer" target="_blank">{t("admin_repository")} ↗</a><p>{blueprint.license}</p></td>
                 <td><ReviewActions action={reviewBlueprint} id={blueprint.id} t={t} /></td>
               </tr>)}</tbody>
@@ -245,6 +261,32 @@ export function AdminDashboard({
                   </form>
                 </td>
               </tr>)}</tbody>
+            </table>
+          )}
+
+          <h2 className="admin-section-title">{copy.consortiumTitle}</h2>
+          {consortia.length === 0 ? <p className="small-note">{t("no_pending")}</p> : (
+            <table className="admin-table"><thead><tr><th>{copy.projectTitle}</th><th>{copy.province} / {t("form_sector")}</th><th>{copy.institutions} / {copy.technicalAssistance}</th><th>{copy.proposalStatus}</th></tr></thead>
+              <tbody>{consortia.map((consortium) => (
+                <tr key={consortium.id}>
+                  <td>{consortium.project_title}</td>
+                  <td>{consortium.province}<p>{consortium.sector}</p></td>
+                  <td>{consortium.institutions}<p>{consortium.technical_assistance}</p></td>
+                  <td>
+                    <form action={updateConsortiumStatus} className="admin-actions">
+                      <input name="id" type="hidden" value={consortium.id} />
+                      <select aria-label={copy.proposalStatus} defaultValue={consortium.status} name="status">
+                        <option value="proposed">{copy.statusProposed}</option>
+                        <option value="reviewing">{copy.statusReviewing}</option>
+                        <option value="active">{copy.statusActive}</option>
+                        <option value="completed">{copy.statusCompleted}</option>
+                        <option value="declined">{copy.statusDeclined}</option>
+                      </select>
+                      <button type="submit">{copy.proposalStatus}</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}</tbody>
             </table>
           )}
         </section>
