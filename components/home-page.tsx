@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { sovereignCopy } from "@/lib/sovereign-suite";
 import VideoShowcase from "@/components/video-showcase";
+import Afghanistan2040Visual from "@/components/afghanistan-2040-visual";
 
 type PortalType = "expert" | "organization" | "partner" | "investor";
 type ActivePortal = { type: PortalType; module?: string };
@@ -69,6 +70,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
+        <Afghanistan2040Visual />
         <div className="hero-grid container">
           <div className="hero-copy">
             <p className="eyebrow"><span />{t("hero_eyebrow")}</p>
@@ -80,15 +82,6 @@ export default function HomePage() {
               <Link className="text-link" href="/network/engineers">{t("module_experts")} <span>↓</span></Link>
             </div>
             <p className="hero-note"><span className="status-dot" />{t("hero_status")}</p>
-          </div>
-          <div aria-hidden="true" className="hero-art">
-            <div className="art-sun" />
-            <div className="art-mountain mountain-one" />
-            <div className="art-mountain mountain-two" />
-            <div className="art-mountain mountain-three" />
-            <div className="rail-line" />
-            <div className="rail-line rail-line-two" />
-            <div className="art-label"><strong>2040</strong><span>{t("home_vision_badge")}</span></div>
           </div>
         </div>
         <div className="portal-wrap container">
