@@ -3,22 +3,31 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { afghanProvinceProfiles, provinceName, provinceProfileCopy, verifiedProvinceFacts, type AfghanProvinceProfile, type ProvinceMetric } from "@/lib/afghan-provinces";
 import { afghanProvinces, copilotSectorFocus, copilotSectorLabels, copilotSectors, copilotStandardsDisclaimer, digitalTwinUiCopy, sovereignCopy, suiteLabels, twinLines, twinProjects, type TwinCategory, type TwinProject } from "@/lib/sovereign-suite";
 
-type MapFeature = { properties?: Record<string, string> };
 type MapInstance = {
-  addControl(control: unknown, position?: string): void;
   once(event: string, callback: () => void): void;
-  on(event: string, layer: string, callback: (event: { features?: MapFeature[] }) => void): void;
   addSource(id: string, source: Record<string, unknown>): void;
   addLayer(layer: Record<string, unknown>): void;
-  setTerrain(terrain: Record<string, unknown>): void;
   setLayoutProperty(layer: string, name: string, value: string): void;
+  easeTo(options: Record<string, unknown>): void;
+  flyTo(options: Record<string, unknown>): void;
+  getPitch(): number;
+  getZoom(): number;
+  getBearing(): number;
+  remove(): void;
+};
+type MapMarker = {
+  setLngLat(coordinates: [number, number]): MapMarker;
+  addTo(map: MapInstance): MapMarker;
+  getElement(): HTMLElement;
   remove(): void;
 };
 type MapLibreApi = {
   Map: new (options: Record<string, unknown>) => MapInstance;
-  NavigationControl: new () => unknown;
+  Marker: new (options: Record<string, unknown>) => MapMarker;
+  supported(): boolean;
 };
 
 let mapLibraryPromise: Promise<MapLibreApi> | undefined;
@@ -53,14 +62,30 @@ function loadMapLibre(): Promise<MapLibreApi> {
 
     const script = document.createElement("script");
     script.id = "afgi-maplibre-js";
-    script.src = "https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js";
     script.async = true;
+    const sources = [
+      "https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js",
+      "https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"
+    ];
+    let sourceIndex = 0;
+    const loadNextSource = () => {
+      script.src = sources[sourceIndex];
+    };
     script.onload = () => {
       const api = getApi();
       if (api) resolve(api);
-      else reject(new Error("MapLibre did not initialize."));
+      else if (sourceIndex < sources.length - 1) {
+        sourceIndex += 1;
+        loadNextSource();
+      } else reject(new Error("MapLibre did not initialize."));
     };
-    script.onerror = () => reject(new Error("Could not load MapLibre."));
+    script.onerror = () => {
+      if (sourceIndex < sources.length - 1) {
+        sourceIndex += 1;
+        loadNextSource();
+      } else reject(new Error("Could not load MapLibre."));
+    };
+    loadNextSource();
     document.head.appendChild(script);
   });
   return mapLibraryPromise;
@@ -75,17 +100,6 @@ const categoryColors: Record<TwinCategory, string> = {
 
 const mapCategories: TwinCategory[] = ["rail", "energy", "minerals", "water"];
 
-function pointFeatures() {
-  return {
-    type: "FeatureCollection",
-    features: twinProjects.map((project) => ({
-      type: "Feature",
-      properties: { projectId: project.id, category: project.category },
-      geometry: { type: "Point", coordinates: project.coordinates }
-    }))
-  };
-}
-
 function lineFeatures() {
   return {
     type: "FeatureCollection",
@@ -97,6 +111,13 @@ function lineFeatures() {
   };
 }
 
+function fallbackCoordinates(coordinates: [number, number]) {
+  return {
+    x: ((coordinates[0] - 59) / 13) * 1000,
+    y: ((39 - coordinates[1]) / 10) * 680
+  };
+}
+
 export function DigitalTwin() {
   const { locale, t } = useLanguage();
   const copy = sovereignCopy[locale];
@@ -104,119 +125,263 @@ export function DigitalTwin() {
   const mapUi = digitalTwinUiCopy[locale];
   const mapElement = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapInstance | null>(null);
+  const mapMarkers = useRef<{ category: TwinCategory; marker: MapMarker }[]>([]);
+  const provinceMarkers = useRef<{ profile: AfghanProvinceProfile; marker: MapMarker }[]>([]);
   const [selectedProject, setSelectedProject] = useState<TwinProject | null>(null);
+  const [selectedProvince, setSelectedProvince] = useState<AfghanProvinceProfile | null>(null);
   const [activeCategories, setActiveCategories] = useState<Set<TwinCategory>>(() => new Set(mapCategories));
   const [satellite, setSatellite] = useState(false);
-  const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [provincesVisible, setProvincesVisible] = useState(true);
+  const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const provinceUi = provinceProfileCopy[locale];
+  const renderProvinceMetrics = (profile: AfghanProvinceProfile, metrics: ProvinceMetric[]) => {
+    const facts = verifiedProvinceFacts[profile.id];
+    const population = Number(facts?.population?.value);
+    return (
+      <dl className="twin-dossier-metrics">
+        {metrics.map((metric) => {
+          const fact = facts?.[metric];
+          const numericValue = fact ? Number(fact.value) : Number.NaN;
+          const share = ["urbanPopulation", "ruralPopulation", "workingAgePopulation"].includes(metric)
+            && Number.isFinite(numericValue) && population > 0
+            ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(numericValue / population)
+            : "";
+          const value = fact
+            ? `${new Intl.NumberFormat(locale).format(numericValue)}${share ? ` (${share})` : ""}`
+            : provinceUi.dossier.notVerified;
+          return (
+            <div key={metric}>
+              <dt>{provinceUi.dossier.metrics[metric]}</dt>
+              <dd>
+                <span>{value}</span>
+                {fact ? <a href={fact.sourceUrl} rel="noreferrer" target="_blank">{fact.source} ({fact.year})</a> : null}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    );
+  };
 
   useEffect(() => {
     let active = true;
     let map: MapInstance | null = null;
     void loadMapLibre().then((api) => {
       if (!active || !mapElement.current) return;
+      if (!api.supported()) {
+        setMapStatus("fallback");
+        return;
+      }
       map = new api.Map({
         container: mapElement.current,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [67.71, 33.9391],
-        zoom: 5.2,
-        pitch: 52,
-        bearing: -18,
+        style: {
+          version: 8,
+          sources: {
+            "afgi-osm": {
+              type: "raster",
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              maxzoom: 19,
+              attribution: "© OpenStreetMap contributors"
+            },
+            "afgi-topographic": {
+              type: "raster",
+              tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              maxzoom: 17,
+              attribution: "Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)"
+            },
+            "afgi-satellite-source": {
+              type: "raster",
+              tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+              tileSize: 256,
+              maxzoom: 18,
+              attribution: "Imagery © Esri and its suppliers"
+            }
+          },
+          layers: [
+            { id: "afgi-osm", type: "raster", source: "afgi-osm" },
+            {
+              id: "afgi-topographic",
+              type: "raster",
+              source: "afgi-topographic",
+              paint: { "raster-opacity": 0.88 }
+            },
+            {
+              id: "afgi-satellite",
+              type: "raster",
+              source: "afgi-satellite-source",
+              layout: { visibility: "none" }
+            }
+          ]
+        },
+        center: [67.7100, 33.9391],
+        zoom: 5.4,
+        pitch: 45,
+        bearing: -12,
         maxPitch: 70,
-        attributionControl: true
+        attributionControl: true,
+        cooperativeGestures: true
       });
       mapInstance.current = map;
-      map.addControl(new api.NavigationControl(), "top-right");
-      map.once("load", () => {
+      map.once("style.load", () => {
         if (!active || !map) return;
-        map.addSource("afgi-terrain", {
-          type: "raster-dem",
-          tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-          tileSize: 256,
-          encoding: "terrarium",
-          maxzoom: 15,
-          attribution: "Elevation tiles © AWS Terrain Tiles"
-        });
-        map.setTerrain({ source: "afgi-terrain", exaggeration: 1.25 });
-        map.addSource("afgi-satellite-source", {
-          type: "raster",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-          tileSize: 256,
-          maxzoom: 18,
-          attribution: "Imagery © Esri and its suppliers"
-        });
-        map.addLayer({
-          id: "afgi-satellite",
-          type: "raster",
-          source: "afgi-satellite-source",
-          layout: { visibility: "none" },
-          paint: { "raster-opacity": 0.82 }
-        });
-        map.addSource("afgi-corridors", { type: "geojson", data: lineFeatures() });
-        map.addSource("afgi-sites", { type: "geojson", data: pointFeatures() });
-        for (const category of mapCategories) {
-          map.addLayer({
-            id: `afgi-line-${category}`,
-            type: "line",
-            source: "afgi-corridors",
-            filter: ["==", ["get", "category"], category],
-            paint: {
-              "line-color": categoryColors[category],
-              "line-width": category === "rail" ? 3 : 2,
-              "line-opacity": 0.85,
-              "line-dasharray": category === "water" ? [2, 1.3] : [1, 0]
-            }
+        const initializedMap = map;
+        try {
+          map.addSource("afgi-corridors", { type: "geojson", data: lineFeatures() });
+          for (const category of mapCategories) {
+            map.addLayer({
+              id: `afgi-glow-${category}`,
+              type: "line",
+              source: "afgi-corridors",
+              filter: ["==", ["get", "category"], category],
+              paint: {
+                "line-color": categoryColors[category],
+                "line-width": category === "rail" ? 11 : 9,
+                "line-opacity": 0.34,
+                "line-blur": 6,
+                "line-dasharray": category === "water" ? [2, 1.3] : [1, 0]
+              }
+            });
+            map.addLayer({
+              id: `afgi-line-${category}`,
+              type: "line",
+              source: "afgi-corridors",
+              filter: ["==", ["get", "category"], category],
+              paint: {
+                "line-color": categoryColors[category],
+                "line-width": category === "rail" ? 3.2 : 2.6,
+                "line-opacity": 0.98,
+                "line-blur": 0.2,
+                "line-dasharray": category === "water" ? [2, 1.3] : [1, 0],
+                "line-cap": "round",
+                "line-join": "round"
+              }
+            });
+          }
+          mapMarkers.current = twinProjects.map((project) => {
+            const element = document.createElement("button");
+            element.className = `twin-map-pin twin-map-pin-${project.category}`;
+            element.type = "button";
+            element.setAttribute("aria-label", project.name);
+            element.title = project.name;
+            element.innerHTML = `<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 1.5C7.99 1.5 1.5 7.99 1.5 16c0 10.1 14.5 22.5 14.5 22.5S30.5 26.1 30.5 16C30.5 7.99 24.01 1.5 16 1.5Z" fill="${categoryColors[project.category]}" stroke="#fffdf7" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#fffdf7"/></svg>`;
+            element.addEventListener("click", (event) => {
+              event.stopPropagation();
+              setSelectedProvince(null);
+              setSelectedProject(project);
+            });
+            const marker = new api.Marker({ element, anchor: "bottom" }).setLngLat(project.coordinates).addTo(initializedMap);
+            return { category: project.category, marker };
           });
-          map.addLayer({
-            id: `afgi-point-${category}`,
-            type: "circle",
-            source: "afgi-sites",
-            filter: ["==", ["get", "category"], category],
-            paint: {
-              "circle-color": categoryColors[category],
-              "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 4, 9, 8],
-              "circle-stroke-color": "#fffdf7",
-              "circle-stroke-width": 1.5
-            }
+          provinceMarkers.current = afghanProvinceProfiles.map((profile) => {
+            const name = provinceName(profile, locale);
+            const element = document.createElement("button");
+            element.className = "twin-province-pin";
+            element.type = "button";
+            element.setAttribute("aria-label", name);
+            element.title = name;
+            element.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="#f1ca66" stroke="#fffdf7" stroke-width="2"/><circle cx="13" cy="13" r="3" fill="#485644"/></svg>';
+            element.addEventListener("click", (event) => {
+              event.stopPropagation();
+              setSelectedProject(null);
+              setSelectedProvince(profile);
+            });
+            const marker = new api.Marker({ element, anchor: "center" }).setLngLat(profile.coordinates).addTo(initializedMap);
+            return { profile, marker };
           });
+          setMapStatus("ready");
+        } catch (error) {
+          console.error("Could not finish initializing the AFGI terrain map:", error);
+          provinceMarkers.current.forEach(({ marker }) => marker.remove());
+          provinceMarkers.current = [];
+          mapMarkers.current.forEach(({ marker }) => marker.remove());
+          mapMarkers.current = [];
+          map.remove();
+          map = null;
+          mapInstance.current = null;
+          if (active) setMapStatus("fallback");
         }
-        map.on("click", "afgi-point-rail", (event) => selectMapFeature(event));
-        map.on("click", "afgi-point-energy", (event) => selectMapFeature(event));
-        map.on("click", "afgi-point-minerals", (event) => selectMapFeature(event));
-        map.on("click", "afgi-point-water", (event) => selectMapFeature(event));
-        setMapStatus("ready");
       });
     }).catch((error: unknown) => {
       console.error("Could not initialize the AFGI terrain map:", error);
-      if (active) setMapStatus("error");
+      if (active) setMapStatus("fallback");
     });
-
-    function selectMapFeature(event: { features?: MapFeature[] }) {
-      const projectId = event.features?.[0]?.properties?.projectId;
-      const project = twinProjects.find((item) => item.id === projectId);
-      if (project) setSelectedProject(project);
-    }
 
     return () => {
       active = false;
+      mapMarkers.current.forEach(({ marker }) => marker.remove());
+      mapMarkers.current = [];
+      provinceMarkers.current.forEach(({ marker }) => marker.remove());
+      provinceMarkers.current = [];
       map?.remove();
       mapInstance.current = null;
     };
   }, []);
 
   useEffect(() => {
+    provinceMarkers.current.forEach(({ profile, marker }) => {
+      const name = provinceName(profile, locale);
+      marker.getElement().setAttribute("aria-label", name);
+      marker.getElement().title = name;
+    });
+  }, [locale, mapStatus]);
+
+  useEffect(() => {
+    provinceMarkers.current.forEach(({ marker }) => {
+      marker.getElement().style.display = provincesVisible ? "" : "none";
+    });
+  }, [provincesVisible, mapStatus]);
+
+  useEffect(() => {
     const map = mapInstance.current;
     if (!map || mapStatus !== "ready") return;
     for (const category of mapCategories) {
       const visibility = activeCategories.has(category) ? "visible" : "none";
+      mapMarkers.current
+        .filter((entry) => entry.category === category)
+        .forEach(({ marker }) => { marker.getElement().style.display = activeCategories.has(category) ? "" : "none"; });
+      map.setLayoutProperty(`afgi-glow-${category}`, "visibility", visibility);
       map.setLayoutProperty(`afgi-line-${category}`, "visibility", visibility);
-      map.setLayoutProperty(`afgi-point-${category}`, "visibility", visibility);
     }
   }, [activeCategories, mapStatus]);
 
   useEffect(() => {
     const map = mapInstance.current;
-    if (map && mapStatus === "ready") map.setLayoutProperty("afgi-satellite", "visibility", satellite ? "visible" : "none");
+    if (map && mapStatus === "ready") {
+      map.setLayoutProperty("afgi-topographic", "visibility", satellite ? "none" : "visible");
+      map.setLayoutProperty("afgi-satellite", "visibility", satellite ? "visible" : "none");
+    }
   }, [satellite, mapStatus]);
+
+  function moveMap(options: Record<string, unknown>) {
+    mapInstance.current?.easeTo({ ...options, duration: 450 });
+  }
+
+  function zoomMap(amount: number) {
+    const map = mapInstance.current;
+    if (map) moveMap({ zoom: map.getZoom() + amount });
+  }
+
+  function rotateMap(amount: number) {
+    const map = mapInstance.current;
+    if (map) moveMap({ bearing: map.getBearing() + amount });
+  }
+
+  function togglePitch() {
+    const map = mapInstance.current;
+    if (map) moveMap({ pitch: map.getPitch() > 0 ? 0 : 45 });
+  }
+
+  function resetView() {
+    mapInstance.current?.flyTo({
+      center: [67.7100, 33.9391],
+      zoom: 5.4,
+      pitch: 45,
+      bearing: -12,
+      duration: 1200
+    });
+  }
 
   function toggleCategory(category: TwinCategory) {
     setActiveCategories((current) => {
@@ -224,6 +389,21 @@ export function DigitalTwin() {
       if (next.has(category)) next.delete(category);
       else next.add(category);
       return next;
+    });
+  }
+
+  function jumpToProvince(id: string) {
+    const profile = afghanProvinceProfiles.find((item) => item.id === id);
+    if (!profile) return;
+    setProvincesVisible(true);
+    setSelectedProject(null);
+    setSelectedProvince(profile);
+    mapInstance.current?.flyTo({
+      center: profile.coordinates,
+      zoom: 7.2,
+      pitch: 45,
+      bearing: -12,
+      duration: 1000
     });
   }
 
@@ -236,16 +416,78 @@ export function DigitalTwin() {
         <div className="twin-layout">
           <div className="twin-map-frame">
             <div aria-label={mapUi.mapLabel} className="twin-map" ref={mapElement} role="application" />
-            {mapStatus === "loading" && <div className="twin-map-state" role="status">{copy.mapLoading}</div>}
-            {mapStatus === "error" && (
-              <div className="twin-map-state twin-map-error" role="alert">
-                {copy.mapError}
-                <button aria-label={mapUi.retry} className="app-button secondary" onClick={() => window.location.reload()} type="button">↻</button>
+            {mapStatus === "loading" && <div className="twin-map-loading" role="status">{copy.mapLoading}</div>}
+            {mapStatus === "fallback" && (
+              <div aria-label={mapUi.mapLabel} className="twin-map-fallback" role="region">
+                <p role="status">{mapUi.fallback}</p>
+                <svg aria-hidden="true" className="twin-fallback-routes" viewBox="0 0 1000 680" preserveAspectRatio="none">
+                  <path className="twin-fallback-country" d="M120 275 196 168 370 129 497 167 655 116 832 163 902 278 820 403 676 481 525 529 358 488 203 430 114 353Z" />
+                  <path className="twin-fallback-province" d="m196 168 160 320m14-359 45 379m82-341-32 362m190-413-15 357m160-318-80 357M120 275l782 3M114 353l706 50" />
+                  {twinLines.filter((line) => activeCategories.has(line.category)).map((line, index) => (
+                    <polyline
+                      className={`twin-fallback-route twin-fallback-route-${line.category}`}
+                      key={`${line.category}-${index}`}
+                      points={line.coordinates.map(([lng, lat]) => {
+                        const point = fallbackCoordinates([lng, lat]);
+                        return `${point.x},${point.y}`;
+                      }).join(" ")}
+                    />
+                  ))}
+                </svg>
+                {provincesVisible && afghanProvinceProfiles.map((profile) => {
+                  const point = fallbackCoordinates(profile.coordinates);
+                  return (
+                    <button
+                      aria-label={provinceName(profile, locale)}
+                      className="twin-province-pin twin-fallback-province-pin"
+                      key={profile.id}
+                      onClick={() => { setSelectedProject(null); setSelectedProvince(profile); }}
+                      style={{ left: `${point.x / 10}%`, top: `${point.y / 6.8}%` }}
+                      title={provinceName(profile, locale)}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#f1ca66" stroke="#fffdf7" strokeWidth="2" /><circle cx="13" cy="13" r="3" fill="#485644" /></svg>
+                    </button>
+                  );
+                })}
+                {twinProjects.filter((project) => activeCategories.has(project.category)).map((project) => {
+                  const point = fallbackCoordinates(project.coordinates);
+                  return (
+                    <button
+                      aria-label={project.name}
+                      className={`twin-map-pin twin-map-pin-${project.category} twin-fallback-pin`}
+                      key={project.id}
+                      onClick={() => { setSelectedProvince(null); setSelectedProject(project); }}
+                      style={{ left: `${point.x / 10}%`, top: `${point.y / 6.8}%` }}
+                      title={project.name}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 32 40"><path d="M16 1.5C7.99 1.5 1.5 7.99 1.5 16c0 10.1 14.5 22.5 14.5 22.5S30.5 26.1 30.5 16C30.5 7.99 24.01 1.5 16 1.5Z" fill={categoryColors[project.category]} stroke="#fffdf7" strokeWidth="2" /><circle cx="16" cy="16" r="5" fill="#fffdf7" /></svg>
+                    </button>
+                  );
+                })}
               </div>
             )}
             <div className="twin-map-controls" aria-label={copy.layers}>
-              <button aria-pressed={!satellite} className={!satellite ? "is-selected" : ""} onClick={() => setSatellite(false)} type="button">{copy.terrain}</button>
-              <button aria-pressed={satellite} className={satellite ? "is-selected" : ""} onClick={() => setSatellite(true)} type="button">{copy.satellite}</button>
+              <button aria-pressed={!satellite} className={!satellite ? "is-selected" : ""} disabled={mapStatus !== "ready"} onClick={() => setSatellite(false)} type="button">{copy.terrain}</button>
+              <button aria-pressed={satellite} className={satellite ? "is-selected" : ""} disabled={mapStatus !== "ready"} onClick={() => setSatellite(true)} type="button">{copy.satellite}</button>
+            </div>
+            <label className="twin-province-jump">
+              <span className="visually-hidden">{provinceUi.jumpToProvince}</span>
+              <select aria-label={provinceUi.jumpToProvince} disabled={mapStatus === "loading"} onChange={(event) => jumpToProvince(event.target.value)} value={selectedProvince?.id ?? ""}>
+                <option value="">{provinceUi.jumpToProvince}</option>
+                {afghanProvinceProfiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>{provinceName(profile, locale)}</option>
+                ))}
+              </select>
+            </label>
+            <div className="twin-view-controls" aria-label={mapUi.viewControls}>
+              <button aria-label={mapUi.zoomIn} disabled={mapStatus !== "ready"} onClick={() => zoomMap(1)} type="button">+</button>
+              <button aria-label={mapUi.zoomOut} disabled={mapStatus !== "ready"} onClick={() => zoomMap(-1)} type="button">−</button>
+              <button aria-label={mapUi.rotateLeft} disabled={mapStatus !== "ready"} onClick={() => rotateMap(-30)} type="button">↶</button>
+              <button aria-label={mapUi.rotateRight} disabled={mapStatus !== "ready"} onClick={() => rotateMap(30)} type="button">↷</button>
+              <button aria-label={mapUi.pitch} disabled={mapStatus !== "ready"} onClick={togglePitch} type="button">◇</button>
+              <button aria-label={mapUi.resetView} disabled={mapStatus !== "ready"} onClick={resetView} type="button">⌂</button>
             </div>
           </div>
           <aside className="twin-side-panel">
@@ -262,8 +504,52 @@ export function DigitalTwin() {
                   </label>
                 );
               })}
+              <label>
+                <input checked={provincesVisible} onChange={() => setProvincesVisible((visible) => !visible)} type="checkbox" />
+                <i aria-hidden="true" className="twin-province-key" />
+                <span>{provinceUi.provinceLayer}</span>
+              </label>
             </fieldset>
-            {selectedProject ? (
+            {selectedProvince ? (
+              <article aria-live="polite" className="twin-project-detail twin-province-dossier">
+                <button aria-label={mapUi.closeProject} className="twin-close" onClick={() => setSelectedProvince(null)} type="button">×</button>
+                <p className="app-kicker">{provinceUi.dossier.title}</p>
+                <h3>{provinceName(selectedProvince, locale)}</h3>
+                <p className="twin-project-province">{provinceUi.regions[selectedProvince.region]}</p>
+                <h4>{provinceUi.dossier.people}</h4>
+                {renderProvinceMetrics(selectedProvince, [
+                  "population", "urbanPopulation", "ruralPopulation", "workingAgePopulation",
+                  "youthWorkforce", "povertyFoodSecurity", "housingEmployment", "humanCapital"
+                ])}
+                <p className="twin-profile-note">{provinceUi.dossier.populationNote}</p>
+                <h4>{provinceUi.dossier.assets}</h4>
+                <ul className="twin-profile-list">
+                  {selectedProvince.strengths.map((strength) => <li key={strength}>{provinceUi.strengths[strength]}</li>)}
+                </ul>
+                <p className="twin-profile-note">{provinceUi.dossier.assetsNote}</p>
+                <h4>{provinceUi.projectsLabel}</h4>
+                <ul className="twin-profile-list">
+                  {selectedProvince.projects.map((project) => <li key={project}>{provinceUi.projects[project]}</li>)}
+                </ul>
+                <h4>{provinceUi.dossier.deficits}</h4>
+                {renderProvinceMetrics(selectedProvince, [
+                  "powerDeficit", "roadsRail", "waterIrrigation", "healthcare", "education", "digitalConnectivity"
+                ])}
+                <h4>{provinceUi.dossier.rebuild}</h4>
+                <ol className="twin-profile-list twin-dossier-phases">
+                  {provinceUi.dossier.phases.map((phase) => <li key={phase}>{phase}</li>)}
+                </ol>
+                <h4>{provinceUi.dossier.vision}</h4>
+                <ul className="twin-profile-list">
+                  {provinceUi.dossier.targets.map((target) => <li key={target}>{target}</li>)}
+                </ul>
+                <dl className="twin-dossier-investment">
+                  <div><dt>{provinceUi.dossier.investmentLabel}</dt><dd>{provinceUi.dossier.investmentTbd}</dd></div>
+                </dl>
+                <p className="twin-profile-note">{provinceUi.locationNote}</p>
+                <Link className="app-button" href={`/ai-copilot?province=${encodeURIComponent(selectedProvince.id)}`}>{provinceUi.openCopilot}</Link>
+              </article>
+            ) : selectedProject ? (
               <article aria-live="polite" className="twin-project-detail">
                 <button aria-label={mapUi.closeProject} className="twin-close" onClick={() => setSelectedProject(null)} type="button">×</button>
                 <p className="app-kicker">{t(selectedProject.sector)}</p>
@@ -304,6 +590,12 @@ export function EngineeringCopilot() {
       : sector.id === "education" ? copilotSectorLabels[locale].educationResearch
         : t(sector.labelKey);
   const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+  useEffect(() => {
+    const requestedProvince = new URLSearchParams(window.location.search).get("province");
+    const provinceMatch = afghanProvinces.find((item) => item === requestedProvince);
+    if (provinceMatch) setProvince(provinceMatch);
+  }, []);
 
   return (
     <section className="app-section app-page">

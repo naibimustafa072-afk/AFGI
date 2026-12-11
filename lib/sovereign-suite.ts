@@ -83,15 +83,27 @@ export const copilotStandardsDisclaimer: Record<Locale, string> = {
   ru: "Стандарты приведены для рассмотрения; специалисты должны подтвердить редакцию, применимость и национальное принятие."
 };
 
-export const digitalTwinUiCopy: Record<Locale, { mapLabel: string; closeProject: string; retry: string }> = {
-  en: { mapLabel: "Interactive terrain map of Afghanistan", closeProject: "Close project details", retry: "Reload map" },
-  de: { mapLabel: "Interaktive Geländekarte Afghanistans", closeProject: "Projektdetails schließen", retry: "Karte neu laden" },
-  "fa-AF": { mapLabel: "نقشهٔ تعاملی زمین افغانستان", closeProject: "بستن جزئیات پروژه", retry: "بارگذاری دوبارهٔ نقشه" },
-  ps: { mapLabel: "د افغانستان متقابل توپوګرافیک نقشه", closeProject: "د پروژې جزئیات بندول", retry: "نقشه بیا پورته کول" },
-  fr: { mapLabel: "Carte topographique interactive de l’Afghanistan", closeProject: "Fermer les détails du projet", retry: "Recharger la carte" },
-  ar: { mapLabel: "خريطة تضاريس تفاعلية لأفغانستان", closeProject: "إغلاق تفاصيل المشروع", retry: "إعادة تحميل الخريطة" },
-  zh: { mapLabel: "阿富汗交互式地形图", closeProject: "关闭项目详情", retry: "重新加载地图" },
-  ru: { mapLabel: "Интерактивная карта рельефа Афганистана", closeProject: "Закрыть сведения о проекте", retry: "Перезагрузить карту" }
+export const digitalTwinUiCopy: Record<Locale, {
+  mapLabel: string;
+  closeProject: string;
+  retry: string;
+  viewControls: string;
+  zoomIn: string;
+  zoomOut: string;
+  rotateLeft: string;
+  rotateRight: string;
+  pitch: string;
+  resetView: string;
+  fallback: string;
+}> = {
+  en: { mapLabel: "Interactive terrain map of Afghanistan", closeProject: "Close project details", retry: "Reload map", viewControls: "Map view controls", zoomIn: "Zoom in", zoomOut: "Zoom out", rotateLeft: "Rotate left", rotateRight: "Rotate right", pitch: "Toggle 3D pitch", resetView: "Reset view", fallback: "3D map unavailable; showing a clickable schematic instead." },
+  de: { mapLabel: "Interaktive Geländekarte Afghanistans", closeProject: "Projektdetails schließen", retry: "Karte neu laden", viewControls: "Kartenansicht-Steuerung", zoomIn: "Vergrößern", zoomOut: "Verkleinern", rotateLeft: "Nach links drehen", rotateRight: "Nach rechts drehen", pitch: "3D-Neigung umschalten", resetView: "Ansicht zurücksetzen", fallback: "3D-Karte nicht verfügbar; stattdessen wird eine anklickbare schematische Karte angezeigt." },
+  "fa-AF": { mapLabel: "نقشهٔ تعاملی زمین افغانستان", closeProject: "بستن جزئیات پروژه", retry: "بارگذاری دوبارهٔ نقشه", viewControls: "کنترل‌های نمای نقشه", zoomIn: "بزرگ‌نمایی", zoomOut: "کوچک‌نمایی", rotateLeft: "چرخش به چپ", rotateRight: "چرخش به راست", pitch: "تغییر زاویهٔ سه‌بعدی", resetView: "بازنشانی نما", fallback: "نقشهٔ سه‌بعدی در دسترس نیست؛ در عوض نقشهٔ شماتیکِ قابل کلیک نمایش داده می‌شود." },
+  ps: { mapLabel: "د افغانستان متقابل توپوګرافیک نقشه", closeProject: "د پروژې جزئیات بندول", retry: "نقشه بیا پورته کول", viewControls: "د نقشې د لید کنټرولونه", zoomIn: "لویول", zoomOut: "کوچنیول", rotateLeft: "چپ لوري ته تاوول", rotateRight: "ښي لوري ته تاوول", pitch: "درې‌بعدي کږوالی بدلول", resetView: "لید بېرته سمول", fallback: "درې‌بعدي نقشه نشته؛ پر ځای یې د کلیک وړ سکیماتیکه نقشه ښودل کېږي." },
+  fr: { mapLabel: "Carte topographique interactive de l’Afghanistan", closeProject: "Fermer les détails du projet", retry: "Recharger la carte", viewControls: "Commandes de la carte", zoomIn: "Zoom avant", zoomOut: "Zoom arrière", rotateLeft: "Tourner à gauche", rotateRight: "Tourner à droite", pitch: "Activer l’inclinaison 3D", resetView: "Réinitialiser la vue", fallback: "Carte 3D indisponible ; une carte schématique cliquable est affichée à la place." },
+  ar: { mapLabel: "خريطة تضاريس تفاعلية لأفغانستان", closeProject: "إغلاق تفاصيل المشروع", retry: "إعادة تحميل الخريطة", viewControls: "عناصر التحكم في عرض الخريطة", zoomIn: "تكبير", zoomOut: "تصغير", rotateLeft: "تدوير لليسار", rotateRight: "تدوير لليمين", pitch: "تبديل الميل ثلاثي الأبعاد", resetView: "إعادة ضبط العرض", fallback: "الخريطة ثلاثية الأبعاد غير متاحة؛ تُعرض بدلاً منها خريطة تخطيطية قابلة للنقر." },
+  zh: { mapLabel: "阿富汗交互式地形图", closeProject: "关闭项目详情", retry: "重新加载地图", viewControls: "地图视图控制", zoomIn: "放大", zoomOut: "缩小", rotateLeft: "向左旋转", rotateRight: "向右旋转", pitch: "切换 3D 倾斜", resetView: "重置视图", fallback: "3D 地图不可用；现改为显示可点击的示意图。" },
+  ru: { mapLabel: "Интерактивная карта рельефа Афганистана", closeProject: "Закрыть сведения о проекте", retry: "Перезагрузить карту", viewControls: "Управление видом карты", zoomIn: "Приблизить", zoomOut: "Отдалить", rotateLeft: "Повернуть влево", rotateRight: "Повернуть вправо", pitch: "Включить наклон 3D", resetView: "Сбросить вид", fallback: "3D-карта недоступна; вместо неё показана интерактивная схема." }
 };
 
 export const matchmakingCopy: Record<Locale, {
@@ -182,6 +194,10 @@ export const twinLines: { category: TwinCategory; coordinates: [number, number][
   { category: "rail", coordinates: [[62.2, 34.35], [63.1, 34.4], [64.2, 34.5], [65.5, 35.4], [67.1, 36.7], [69.7, 34.65], [65.7, 31.6], [62.2, 34.35]] },
   { category: "rail", coordinates: [[60.1, 34.6], [62.2, 34.35], [65.5, 35.4], [66.7, 36.7], [67.1, 36.7]] },
   { category: "rail", coordinates: [[62.2, 34.35], [65.5, 35.4], [66.1, 36.3], [67.1, 36.7]] },
+  { category: "energy", coordinates: [[62.2, 34.35], [63.62, 34.76], [65.12, 32.31]] },
+  { category: "energy", coordinates: [[62.12, 32.37], [65.71, 31.63], [68.0, 32.5], [69.72, 34.65]] },
+  { category: "minerals", coordinates: [[67.9, 34.8], [67.71, 34.5], [69.28, 34.23]] },
+  { category: "minerals", coordinates: [[64.9, 31.3], [65.71, 31.63], [67.0, 33.0], [69.28, 34.23]] },
   { category: "water", coordinates: [[60.5, 37.1], [62.4, 37.0], [64.0, 37.1], [66.0, 37.2], [68.0, 37.1]] },
   { category: "water", coordinates: [[66.1, 36.4], [66.3, 36.0], [65.8, 35.4], [65.5, 35.0]] },
   { category: "water", coordinates: [[66.0, 34.8], [65.1, 34.1], [64.1, 33.3], [63.2, 32.5], [62.9, 31.5]] },
@@ -190,8 +206,8 @@ export const twinLines: { category: TwinCategory; coordinates: [number, number][
 
 export const afghanProvinces = [
   "Badakhshan", "Badghis", "Baghlan", "Balkh", "Bamyan", "Daykundi", "Farah", "Faryab", "Ghazni",
-  "Ghor", "Helmand", "Herat", "Jowzjan", "Kabul", "Kandahar", "Kapisa", "Khost", "Kunar",
-  "Kunduz", "Laghman", "Logar", "Nangarhar", "Nimruz", "Nuristan", "Paktia", "Paktika",
+  "Ghor", "Helmand", "Herat", "Jawzjan", "Kabul", "Kandahar", "Kapisa", "Khost", "Kunar",
+  "Kunduz", "Laghman", "Logar", "Nangarhar", "Nimroz", "Nuristan", "Paktia", "Paktika",
   "Panjshir", "Parwan", "Samangan", "Sar-e Pol", "Takhar", "Uruzgan", "Wardak", "Zabul"
 ] as const;
 

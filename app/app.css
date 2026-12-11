@@ -183,11 +183,45 @@ html[dir="rtl"] .global-language-menu button { text-align: end; }
 .twin-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; margin-block-start: 34px; }
 .twin-map-frame { position: relative; min-width: 0; min-height: 620px; overflow: hidden; border: 1px solid var(--line); background: #e5e3d8; }
 .twin-map { position: absolute; inset: 0; }
-.twin-map-state { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; padding: 28px; color: var(--ink); background: rgba(238,237,228,.94); text-align: center; font-size: 13px; }
-.twin-map-error { color: #783d34; }
+.twin-map .maplibregl-map { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.twin-map .maplibregl-canvas-container, .twin-map canvas.maplibregl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.twin-map .maplibregl-marker { position: absolute; inset-block-start: 0; inset-inline-start: 0; will-change: transform; }
+.twin-map .maplibregl-ctrl-bottom-left, .twin-map .maplibregl-ctrl-bottom-right { position: absolute; inset-block-end: 0; }
+.twin-map .maplibregl-ctrl-bottom-left { inset-inline-start: 0; }
+.twin-map .maplibregl-ctrl-bottom-right { inset-inline-end: 0; }
+.twin-map .maplibregl-ctrl-attrib { padding: 0 5px; color: #26342b; background: rgba(255,254,250,.88); font: 10px/1.6 sans-serif; }
+.twin-map-loading { position: absolute; z-index: 3; inset-block-start: 13px; inset-inline-start: 50%; max-width: calc(100% - 190px); padding: 9px 13px; transform: translateX(-50%); color: var(--ink); background: rgba(255,254,250,.94); box-shadow: 0 2px 9px rgba(20,35,27,.12); text-align: center; font-size: 12px; }
+.twin-map-fallback { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 42% 45%, #e8eadc 0, #dce5d8 55%, #cbd9d1 100%); }
+.twin-map-fallback > p { position: absolute; z-index: 4; inset-block-start: 12px; inset-inline: 50px; margin: 0 auto; max-width: 560px; padding: 10px 14px; color: var(--ink); background: rgba(255,254,250,.95); box-shadow: 0 2px 9px rgba(20,35,27,.12); text-align: center; font-size: 12px; }
+.twin-fallback-routes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.twin-fallback-country { fill: rgba(236,232,206,.88); stroke: #8c9b80; stroke-width: 4; }
+.twin-fallback-province { fill: none; stroke: rgba(113,131,105,.34); stroke-width: 2; stroke-dasharray: 6 5; }
+.twin-fallback-route { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px currentColor); }
+.twin-fallback-route-rail { color: #b36b42; stroke: #b36b42; }
+.twin-fallback-route-energy { color: #86a74d; stroke: #86a74d; }
+.twin-fallback-route-minerals { color: #a68051; stroke: #a68051; }
+.twin-fallback-route-water { color: #4186a0; stroke: #4186a0; stroke-dasharray: 9 6; }
+.twin-map-pin { display: block; width: 26px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 2px 3px rgba(18,34,25,.5)); }
+.twin-map-pin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.twin-map-pin:hover, .twin-map-pin:focus-visible { z-index: 5; transform: scale(1.2); outline: none; }
+.twin-fallback-pin { position: absolute; z-index: 3; transform: translate(-50%, -50%); }
+.twin-fallback-pin:hover, .twin-fallback-pin:focus-visible { transform: translate(-50%, -50%) scale(1.2); }
+.twin-province-pin { display: block; width: 19px; height: 19px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(18,34,25,.55)); }
+.twin-province-pin svg { display: block; width: 100%; height: 100%; }
+.twin-province-pin:hover, .twin-province-pin:focus-visible { z-index: 6; transform: scale(1.35); outline: none; }
+.twin-fallback-province-pin { position: absolute; z-index: 2; transform: translate(-50%, -50%); }
+.twin-fallback-province-pin:hover, .twin-fallback-province-pin:focus-visible { transform: translate(-50%, -50%) scale(1.35); }
 .twin-map-controls { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-start: 12px; display: flex; padding: 3px; border: 1px solid rgba(43,57,47,.24); background: rgba(255,254,250,.94); box-shadow: 0 2px 9px rgba(20,35,27,.12); }
 .twin-map-controls button { min-height: 34px; padding: 0 11px; border: 0; color: #39483e; background: transparent; font: 600 10px var(--font); cursor: pointer; }
 .twin-map-controls button.is-selected { color: white; background: var(--forest); }
+.twin-map-controls button:disabled { color: #9da69f; cursor: not-allowed; }
+.twin-province-jump { position: absolute; z-index: 2; inset-block-start: 58px; inset-inline-start: 12px; }
+.twin-province-jump select { width: min(220px, calc(100vw - 90px)); min-height: 36px; padding: 6px 9px; border: 1px solid rgba(43,57,47,.28); color: #39483e; background: rgba(255,254,250,.96); box-shadow: 0 2px 9px rgba(20,35,27,.12); font: 600 10px var(--font); }
+.twin-province-key { border: 1px solid #c09b42; background: #f1ca66; }
+.twin-view-controls { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-end: 12px; display: grid; grid-template-columns: repeat(2, 36px); gap: 3px; padding: 3px; border: 1px solid rgba(43,57,47,.24); background: rgba(255,254,250,.94); box-shadow: 0 2px 9px rgba(20,35,27,.12); }
+.twin-view-controls button { width: 36px; height: 34px; border: 0; color: #39483e; background: transparent; font: 600 17px var(--font); cursor: pointer; }
+.twin-view-controls button:hover:not(:disabled), .twin-view-controls button:focus-visible { color: white; background: var(--forest); }
+.twin-view-controls button:disabled { color: #9da69f; cursor: not-allowed; }
 .twin-side-panel { min-width: 0; padding: 20px; border: 1px solid var(--line); background: var(--white); }
 .twin-side-panel > h2 { margin: 0 0 15px; font: 700 20px/1.3 var(--display); }
 .twin-layers { display: grid; gap: 9px; margin: 0; padding: 0 0 18px; border: 0; border-block-end: 1px solid var(--line); }
@@ -208,6 +242,17 @@ html[dir="rtl"] .global-language-menu button { text-align: end; }
 .twin-project-detail h4 { margin: 18px 0 7px; font-size: 12px; }
 .twin-project-detail > p:not(.app-kicker):not(.twin-project-province) { color: var(--muted); font-size: 11px; line-height: 1.7; }
 .twin-project-detail .app-button { width: 100%; margin-block-start: 9px; text-decoration: none; font-size: 10px; }
+.twin-profile-list { display: grid; gap: 5px; margin: 0; padding-inline-start: 17px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.twin-profile-note { margin-block: 14px 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+.twin-dossier-metrics { display: grid; gap: 0; margin: 0; border-block-start: 1px solid var(--line); }
+.twin-dossier-metrics > div { display: grid !important; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 9px; padding-block: 8px; border-block-end: 1px solid var(--line); }
+.twin-dossier-metrics dt, .twin-dossier-metrics dd { min-width: 0; overflow-wrap: anywhere; }
+.twin-dossier-metrics dd { display: grid; justify-items: end; gap: 4px; }
+.twin-dossier-metrics dd a { color: var(--forest); font-size: 8px; line-height: 1.4; }
+.twin-dossier-metrics dd > span { color: var(--ink); }
+.twin-dossier-phases { list-style: decimal; }
+.twin-dossier-investment { margin-block-start: 15px !important; }
+.twin-dossier-investment dd { max-width: 60%; line-height: 1.5; }
 .twin-disclaimer { margin-block-start: 14px; line-height: 1.7; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .copilot-config { max-width: 850px; padding: 22px; border: 1px solid var(--line); background: var(--white); }
