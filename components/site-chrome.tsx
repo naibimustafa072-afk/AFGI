@@ -24,7 +24,7 @@ export function SiteHeader() {
           <Link href="/#platform" onClick={() => setMenuOpen(false)}>{t("nav_platform")}</Link>
           <Link href="/digital-twin" onClick={() => setMenuOpen(false)}>{copy.navTwin}</Link>
           <Link href="/ai-copilot" onClick={() => setMenuOpen(false)}>{copy.navCopilot}</Link>
-          <Link href="/#master-plan" onClick={() => setMenuOpen(false)}>{t("nav_master_plan")}</Link>
+          <Link href="/master-plan" onClick={() => setMenuOpen(false)}>{t("nav_master_plan")}</Link>
           <Link href="/network/engineers" onClick={() => setMenuOpen(false)}>{t("module_experts")}</Link>
           <Link href="/#projects" onClick={() => setMenuOpen(false)}>{t("nav_projects")}</Link>
           <Link href="/#sectors" onClick={() => setMenuOpen(false)}>{t("nav_sectors")}</Link>
