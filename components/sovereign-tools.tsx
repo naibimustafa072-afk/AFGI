@@ -226,6 +226,7 @@ export function DigitalTwin() {
       mapInstance.current = map;
       map.once("style.load", () => {
         if (!active || !map) return;
+        const initializedMap = map;
         try {
           map.addSource("afgi-corridors", { type: "geojson", data: lineFeatures() });
           for (const category of mapCategories) {
@@ -270,7 +271,7 @@ export function DigitalTwin() {
               setSelectedProvince(null);
               setSelectedProject(project);
             });
-            const marker = new api.Marker({ element, anchor: "bottom" }).setLngLat(project.coordinates).addTo(map);
+            const marker = new api.Marker({ element, anchor: "bottom" }).setLngLat(project.coordinates).addTo(initializedMap);
             return { category: project.category, marker };
           });
           provinceMarkers.current = afghanProvinceProfiles.map((profile) => {
@@ -286,7 +287,7 @@ export function DigitalTwin() {
               setSelectedProject(null);
               setSelectedProvince(profile);
             });
-            const marker = new api.Marker({ element, anchor: "center" }).setLngLat(profile.coordinates).addTo(map);
+            const marker = new api.Marker({ element, anchor: "center" }).setLngLat(profile.coordinates).addTo(initializedMap);
             return { profile, marker };
           });
           setMapStatus("ready");
