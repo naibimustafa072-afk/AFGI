@@ -303,25 +303,6 @@ export const impactUiCopy: Record<Locale, {
   ru: { investmentUnit: "инвестиции (млрд EUR)", years: "лет", perYear: "в год", jobYearsPerBillion: "человеко-лет", eurBillion: "на млрд EUR", mw: "МВт", resultsNote: "Результаты — сценарии только на основе ваших данных. Человеко-годы не равны постоянным рабочим местам; установленная мощность не равна фактически поставляемой или гарантированной электроэнергии." }
 };
 
-export const impactUiCopy: Record<Locale, {
-  investmentUnit: string;
-  years: string;
-  perYear: string;
-  jobYearsPerBillion: string;
-  eurBillion: string;
-  mw: string;
-  resultsNote: string;
-}> = {
-  en: { investmentUnit: "investment (EUR bn)", years: "years", perYear: "/ year", jobYearsPerBillion: "job-years", eurBillion: "/ EUR bn", mw: "MW", resultsNote: "Outputs are scenarios based only on your inputs. Job-years are not permanent jobs; installed capacity is not the same as delivered or dependable electricity." },
-  de: { investmentUnit: "Investition (EUR Mrd.)", years: "Jahre", perYear: "/ Jahr", jobYearsPerBillion: "Arbeitsjahre", eurBillion: "/ EUR Mrd.", mw: "MW", resultsNote: "Ergebnisse sind Szenarien ausschließlich auf Basis Ihrer Eingaben. Arbeitsjahre sind keine Dauerarbeitsplätze; installierte Leistung ist nicht gleich tatsächlich gelieferter oder verlässlicher Strom." },
-  "fa-AF": { investmentUnit: "سرمایه‌گذاری (میلیارد یورو)", years: "سال", perYear: "در سال", jobYearsPerBillion: "سال‌کار", eurBillion: "به‌ازای میلیارد یورو", mw: "میگاوات", resultsNote: "نتایج فقط سناریوهایی بر اساس داده‌های ورودی شما هستند. سال‌کار به معنای شغل دایمی نیست؛ ظرفیت نصب‌شده با برق تحویل‌شده یا قابل اتکا یکسان نیست." },
-  ps: { investmentUnit: "پانګونه (ملیارد یورو)", years: "کاله", perYear: "په کال کې", jobYearsPerBillion: "کاري-کلونه", eurBillion: "پر ملیارد یورو", mw: "میګاواټه", resultsNote: "پایلې یوازې ستاسو د ورکړل شویو معلوماتو سناریوګانې دي. کاري-کلونه دایمي دندې نه دي؛ نصب شوی ظرفیت د رسېدلې یا باوري برېښنا معنا نه لري." },
-  fr: { investmentUnit: "investissement (mrd EUR)", years: "ans", perYear: "/ an", jobYearsPerBillion: "années-emploi", eurBillion: "/ mrd EUR", mw: "MW", resultsNote: "Les résultats sont des scénarios fondés uniquement sur vos données. Les années-emploi ne sont pas des emplois permanents ; la capacité installée ne correspond pas à une électricité livrée ou garantie." },
-  ar: { investmentUnit: "الاستثمار (مليار يورو)", years: "سنوات", perYear: "سنوياً", jobYearsPerBillion: "سنوات عمل", eurBillion: "لكل مليار يورو", mw: "ميغاواط", resultsNote: "النتائج سيناريوهات مبنية على مدخلاتك فقط. سنوات العمل ليست وظائف دائمة؛ والقدرة المركبة لا تعني كهرباء مُسلّمة أو موثوقة." },
-  zh: { investmentUnit: "投资（十亿欧元）", years: "年", perYear: "/年", jobYearsPerBillion: "工作人年", eurBillion: "/十亿欧元", mw: "兆瓦", resultsNote: "结果仅为基于用户输入的情景测算。工作人年不等于永久岗位；装机容量也不等于实际交付或可靠供电。" },
-  ru: { investmentUnit: "инвестиции (млрд EUR)", years: "лет", perYear: "в год", jobYearsPerBillion: "человеко-лет", eurBillion: "на млрд EUR", mw: "МВт", resultsNote: "Результаты — сценарии только на основе ваших данных. Человеко-годы не равны постоянным рабочим местам; установленная мощность не равна фактически поставляемой или гарантированной электроэнергии." }
-};
-
 export const copilotSectorLabels: Record<Locale, { precisionAgriculture: string; criticalMinerals: string; educationResearch: string }> = {
   en: { precisionAgriculture: "Precision agriculture", criticalMinerals: "Critical minerals", educationResearch: "Education & R&D" },
   de: { precisionAgriculture: "Präzisionslandwirtschaft", criticalMinerals: "Kritische Rohstoffe", educationResearch: "Bildung & Forschung" },
