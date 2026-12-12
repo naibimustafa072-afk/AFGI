@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
+
+const LeafletDigitalTwin = dynamic(
+  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
+  { ssr: false, loading: () => <p style={{ padding: 40, textAlign: "center", color: "#e2c275" }}>🌍 Loading Live Corridor Map...</p> }
+);
 
 const modules = [
   "01. Global Projects (Corridors & Portfolio)",
@@ -17,35 +24,30 @@ const modules = [
 
 const provinces = [
   "All Afghanistan (National / Regional)",
-  "Kabul",
-  "Herat",
-  "Balkh (Mazar-i-Sharif)",
-  "Kandahar",
-  "Bamyan",
-  "Nangarhar",
-  "Kunduz",
-  "Badakhshan",
-  "Nimroz",
+  "Kabul", "Herat", "Balkh (Mazar-i-Sharif)", "Kandahar",
+  "Bamyan", "Nangarhar", "Kunduz", "Badakhshan", "Nimroz",
 ];
 
-export default function AICopilotPage() {
-  const [selectedModule, setSelectedModule] = useState(modules[0]);
+function CopilotContent() {
+  const searchParams = useSearchParams();
+  const initialModule = searchParams.get("module") || modules[0];
+  const autoRun = searchParams.get("auto") === "1";
+
+  const [selectedModule, setSelectedModule] = useState(initialModule);
   const [selectedProvince, setSelectedProvince] = useState(provinces[0]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [autoDone, setAutoDone] = useState(false);
   const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      content:
-        "Welcome to AFGI Autonomous AI Architect. Select any of the 10 modules and a region, then ask me to design a blueprint, analyze feasibility, or register as an engineer/partner.",
-    },
+    { role: "assistant", content: `🚀 Live Command Center Active: ${initialModule}\nLoading live map & Gemini 3 engineering blueprint...` },
   ]);
 
-  const handleSend = async (customPrompt?: string) => {
+  const handleSend = async (customPrompt?: string, modOverride?: string) => {
     const textToSend = customPrompt || input;
+    const activeMod = modOverride || selectedModule;
     if (!textToSend.trim() || loading) return;
 
-    setMessages((prev) => [...prev, { role: "user", content: textToSend }]);
+    setMessages((p) => [...p, { role: "user", content: textToSend }]);
     setInput("");
     setLoading(true);
 
@@ -53,141 +55,106 @@ export default function AICopilotPage() {
       const res = await fetch("/api/copilot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: textToSend,
-          moduleContext: selectedModule,
-          province: selectedProvince,
-        }),
+        body: JSON.stringify({ message: textToSend, moduleContext: activeMod, province: selectedProvince }),
       });
-
       const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.reply || "No response generated." },
-      ]);
+      setMessages((p) => [...p, { role: "assistant", content: data.reply || "No response." }]);
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "Error connecting to AFGI AI Server." },
-      ]);
+      setMessages((p) => [...p, { role: "assistant", content: "Error connecting to AFGI AI Server." }]);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#071a14", color: "#f3efe6", padding: "40px 24px", fontFamily: "system-ui, sans-serif" }}>
-      <div style={{ maxWidth: "1150px", margin: "0 auto" }}>
-        <div style={{ borderBottom: "1px solid rgba(197, 160, 89, 0.3)", paddingBottom: "24px", marginBottom: "30px" }}>
-          <span style={{ display: "inline-block", backgroundColor: "rgba(197, 160, 89, 0.15)", border: "1px solid rgba(197, 160, 89, 0.4)", color: "#e2c275", padding: "6px 14px", borderRadius: "999px", fontSize: "12px", fontWeight: 600, marginBottom: "12px" }}>
-            ✨ AFGI Autonomous AI — Powered by Gemini 3
-          </span>
-          <h1 style={{ fontSize: "32px", fontWeight: 700, color: "#ffffff", margin: "0 0 8px 0" }}>
-            AFGI AI Engineering & Investment Copilot
-          </h1>
-          <p style={{ fontSize: "15px", color: "#d6d1c4", margin: 0 }}>
-            Design infrastructure blueprints, analyze railway corridors, and automate registration across all 10 modules.
-          </p>
-        </div>
+  useEffect(() => {
+    if (autoRun && !autoDone) {
+      setAutoDone(true);
+      handleSend(
+        `Generate a world-class engineering blueprint for "${initialModule}" in Afghanistan: 1) Modern Construction Methodology, 2) Step-by-Step Phases, 3) Engineering Standards, 4) Bankable PPP Financial Model & ROI, 5) Regional Impact.`,
+        initialModule
+      );
+    }
+  }, [autoRun, autoDone, initialModule]);
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px", alignItems: "start" }}>
-          <div style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197, 160, 89, 0.3)", borderRadius: "16px", padding: "24px" }}>
-            <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: "8px" }}>
-                📑 Select AFGI Module (01 - 10)
-              </label>
+  return (
+    <main style={{ minHeight: "100vh", backgroundColor: "#071a14", color: "#f3efe6", padding: "32px 20px", fontFamily: "system-ui, sans-serif" }}>
+      <section style={{ maxWidth: 1250, margin: "0 auto" }}>
+        <header style={{ borderBottom: "1px solid rgba(197,160,89,0.35)", paddingBottom: 20, marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+          <div>
+            <span style={{ display: "inline-block", backgroundColor: "rgba(197,160,89,0.18)", border: "1px solid rgba(197,160,89,0.45)", color: "#e2c275", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
+              🛰️ AFGI Live Digital Twin + Gemini 3 Autonomous Architect
+            </span>
+            <h1 style={{ fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, color: "#fff", margin: 0 }}>{selectedModule}</h1>
+          </div>
+          <a href="/" style={{ padding: "10px 18px", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)", color: "#e2c275", border: "1px solid rgba(197,160,89,0.3)", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
+            ← Back to All 10 Modules
+          </a>
+        </header>
+
+        <article style={{ marginBottom: 28, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(197,160,89,0.4)", backgroundColor: "#0c2920" }}>
+          <div style={{ padding: "12px 20px", backgroundColor: "#092119", borderBottom: "1px solid rgba(197,160,89,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#e2c275" }}>🌍 LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP</span>
+            <span style={{ fontSize: 12, color: "#9ee6c5" }}>● Real-Time Telemetry Active</span>
+          </div>
+          <div style={{ height: 360, width: "100%" }}>
+            <LeafletDigitalTwin />
+          </div>
+        </article>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, alignItems: "start" }}>
+          <aside style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, padding: 22 }}>
+            <div style={{ marginBottom: 18 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>📑 Switch Active Module</label>
               <select
                 value={selectedModule}
-                onChange={(e) => setSelectedModule(e.target.value)}
-                style={{ width: "100%", padding: "12px", borderRadius: "10px", backgroundColor: "#071a14", color: "#ffffff", border: "1px solid rgba(255,255,255,0.2)", fontSize: "14px" }}
+                onChange={(e) => {
+                  const m = e.target.value;
+                  setSelectedModule(m);
+                  handleSend(`Generate complete construction methodology, engineering standards, and investment blueprint for ${m} in ${selectedProvince}.`, m);
+                }}
+                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
               >
-                {modules.map((mod) => (
-                  <option key={mod} value={mod}>{mod}</option>
-                ))}
+                {!modules.includes(selectedModule) && <option value={selectedModule}>{selectedModule}</option>}
+                {modules.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
 
-            <div style={{ marginBottom: "24px" }}>
-              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: "8px" }}>
-                🧭 Target Region / Corridor
-              </label>
+            <div style={{ marginBottom: 22 }}>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>🧭 Target Province / Corridor</label>
               <select
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
-                style={{ width: "100%", padding: "12px", borderRadius: "10px", backgroundColor: "#071a14", color: "#ffffff", border: "1px solid rgba(255,255,255,0.2)", fontSize: "14px" }}
+                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
               >
-                {provinces.map((prov) => (
-                  <option key={prov} value={prov}>{prov}</option>
-                ))}
+                {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
 
-            <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "18px" }}>
-              <p style={{ fontSize: "13px", color: "#d6d1c4", marginBottom: "10px", fontWeight: 600 }}>Autonomous Actions:</p>
-              <button
-                onClick={() => handleSend(`Design a bankable engineering blueprint and PPP investment model for ${selectedModule} in ${selectedProvince}.`)}
-                style={{ width: "100%", textAlign: "left", padding: "12px", borderRadius: "10px", backgroundColor: "rgba(255,255,255,0.06)", color: "#ffffff", border: "1px solid rgba(197, 160, 89, 0.3)", fontSize: "13px", cursor: "pointer", marginBottom: "10px" }}
-              >
-                ⚡ Generate Project Blueprint & PPP Model
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 16 }}>
+              <p style={{ fontSize: 13, color: "#d6d1c4", marginBottom: 10, fontWeight: 600 }}>Instant Deep-Dive Commands:</p>
+              <button onClick={() => handleSend(`Show exact step-by-step modern construction methodology, machinery required, and timeline for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
+                🏗️ Modern Construction Methodology & Tech
               </button>
-              <button
-                onClick={() => handleSend(`I want to register as an Engineer / Partner in AFGI Expert Network. Guide me and issue my AFGI-ID.`)}
-                style={{ width: "100%", textAlign: "left", padding: "12px", borderRadius: "10px", backgroundColor: "rgba(255,255,255,0.06)", color: "#ffffff", border: "1px solid rgba(197, 160, 89, 0.3)", fontSize: "13px", cursor: "pointer" }}
-              >
-                🪪 Register as Engineer / Partner
+              <button onClick={() => handleSend(`Calculate full Capex, PPP investment structure, ROI/IRR, and international financing options for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
+                💰 Financial Model, Capex & PPP Structure
+              </button>
+              <button onClick={() => handleSend(`I want to register as an Engineer / Partner for ${selectedModule}. Register me and issue my AFGI-ID.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer" }}>
+                🪪 Instant Engineer / Partner Registration
               </button>
             </div>
-          </div>
+          </aside>
 
-          <div style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197, 160, 89, 0.3)", borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column", height: "580px" }}>
-            <div style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-              {messages.map((msg, idx) => (
-                <div key={idx} style={{ display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
-                  <div
-                    style={{
-                      maxWidth: "85%",
-                      padding: "14px 18px",
-                      borderRadius: "14px",
-                      fontSize: "14px",
-                      lineHeight: "1.6",
-                      whiteSpace: "pre-wrap",
-                      backgroundColor: msg.role === "user" ? "#c5a059" : "#071a14",
-                      color: msg.role === "user" ? "#071a14" : "#f3efe6",
-                      fontWeight: msg.role === "user" ? 600 : 400,
-                      border: msg.role === "user" ? "none" : "1px solid rgba(255,255,255,0.12)",
-                    }}
-                  >
+          <section style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 620 }}>
+            <div style={{ flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
+              {messages.map((msg, i) => (
+                <div key={i} style={{ display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
+                  <div style={{ maxWidth: "88%", padding: "16px 20px", borderRadius: 14, fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", backgroundColor: msg.role === "user" ? "#c5a059" : "#071a14", color: msg.role === "user" ? "#071a14" : "#f3efe6", fontWeight: msg.role === "user" ? 600 : 400, border: msg.role === "user" ? "none" : "1px solid rgba(197,160,89,0.25)" }}>
                     {msg.content}
                   </div>
                 </div>
               ))}
-              {loading && (
-                <div style={{ color: "#e2c275", fontSize: "14px", fontWeight: 500 }}>
-                  ⏳ Analyzing engineering data & executing...
-                </div>
-              )}
+              {loading && <p style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>⚡ Gemini 3 is engineering the complete construction blueprint & live analysis...</p>}
             </div>
 
-            <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", backgroundColor: "#071a14", padding: "16px", display: "flex", gap: "10px" }}>
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                placeholder="Ask or command in English, فارسی, پشتو..."
-                style={{ flex: 1, padding: "12px 16px", borderRadius: "10px", backgroundColor: "#0c2920", color: "#ffffff", border: "1px solid rgba(255,255,255,0.2)", fontSize: "14px", outline: "none" }}
-              />
-              <button
-                onClick={() => handleSend()}
-                disabled={loading}
-                style={{ padding: "12px 24px", borderRadius: "10px", backgroundColor: "#c5a059", color: "#071a14", fontWeight: 700, fontSize: "14px", border: "none", cursor: "pointer" }}
-              >
-                Send ➤
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+            {React.createElement(
+              "footer",
