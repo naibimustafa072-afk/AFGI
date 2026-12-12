@@ -65,6 +65,7 @@ export function LeafletDigitalTwin() {
   const [center, setCenter] = useState<[number, number]>([33.9391, 67.7100]);
   const [zoom, setZoom] = useState(6);
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [telemetry, setTelemetry] = useState<{ temp: number; wind: number; solar: number; precip: number } | null>(null);
   useEffect(() => {
     let active = true;
     let map: LeafletMap | null = null;
@@ -186,8 +187,31 @@ export function LeafletDigitalTwin() {
       mapRef.current = null;
     };
   }, []);
-
+useEffect(() => {
+  const lat = selectedProject?.lat ?? (selectedProvince ? provinceCenters[selectedProvince]?.[0] : null);
+  const lng = selectedProject?.lng ?? (selectedProvince ? provinceCenters[selectedProvince]?.[1] : null);
+  if (!lat || !lng) {
+    setTelemetry(null);
+    return;
+  }
+ const base = ["https:/", "api.open-meteo.com", "v1", "forecast"].join("/");
+const apiUrl = `${base}?latitude=${lat}&longitude=${lng}&current=temperature_2m,wind_speed_10m,shortwave_radiation,precipitation`;
+  fetch(apiUrl)
+    .then((r) => r.json())
+    .then((d) => {
+      if (d?.current) {
+        setTelemetry({
+          temp: d.current.temperature_2m,
+          wind: d.current.wind_speed_10m,
+          solar: d.current.shortwave_radiation,
+          precip: d.current.precipitation,
+        });
+      }
+    })
+    .catch(() => setTelemetry(null));
+}, [selectedProject, selectedProvince]);
   useEffect(() => {
+    
     provinceMarkersRef.current.forEach(({ profile, marker }) => {
       const name = provinceName(profile, locale);
       marker.options.title = name;
@@ -398,10 +422,24 @@ export function LeafletDigitalTwin() {
                 </dl>
                 {(() => {
               const fin = getProjectFinancials(selectedProject.category, selectedProject.status);
-  return (
+  return (<>
     <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: "rgba(212, 175, 55, 0.08)", border: "1px solid rgba(212, 175, 55, 0.35)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#d4af37", fontWeight: 700, marginBottom: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#d4af37", fontWeight: 700, marginBottom: 6 }}> 
         <span>INVESTMENT & CAPEX DESK</span>
+        <>
+{telemetry ? (
+  <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.35)", fontSize: 12 }}>
+    <div style={{ color: "#34d399", fontWeight: 700, marginBottom: 6 }}>
+      🛰️ LIVE SATELLITE & CLIMATE TELEMETRY
+    </div>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+      <div><b>Temp:</b> {telemetry.temp} °C</div>
+      <div><b>Wind:</b> {telemetry.wind} km/h</div>
+      <div><b>Solar Flux:</b> {telemetry.solar} W/m²</div>
+      <div><b>Precip:</b> {telemetry.precip} mm</div>
+    </div>
+  </div>
+) : null}
         <span>{fin.securedPercent}% SECURED</span>
       </div>
       <div style={{ width: "100%", height: 6, background: "rgba(255,255,255,0.12)", borderRadius: 99, overflow: "hidden", marginBottom: 10 }}>
@@ -460,7 +498,7 @@ export function LeafletDigitalTwin() {
               </div>
               <h1 style="font-size:22px; color:#071a12; margin-bottom:12px;">${selectedProject.name}</h1>
               <div class="meta">
-                <b>Sector:</b> ${selectedProject.category.toUpperCase()} &nbsp;|&nbsp;
+                <b>Sector:</b> ${selectedProject.category.toUpperCase(</>)} &nbsp;|&nbsp;
                 <b>CAPEX:</b> ${fin.capex} &nbsp;|&nbsp;
                 <b>Est. IRR:</b> ${fin.irr} &nbsp;|&nbsp;
                 <b>Funding Secured:</b> ${fin.securedPercent}%<br/>
@@ -499,6 +537,7 @@ export function LeafletDigitalTwin() {
   {generatingPdf ? "Generating AI Bankable Dossier..." : "📄 Generate Bankable PDF Dossier (AI)"}
 </button>
                 <p className="twin-profile-note">{copy.mapDisclaimer}</p>
+      </>
               </article>
             ) : (
               <p className="twin-hint">{copy.noSelection}</p>
