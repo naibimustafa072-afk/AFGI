@@ -1,157 +1,440 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLanguage } from "@/components/language-provider";
+import { sovereignCopy } from "@/lib/sovereign-suite";
+import VideoShowcase from "@/components/video-showcase";
+import Afghanistan2040Visual from "@/components/afghanistan-2040-visual";
 
-const LeafletDigitalTwin = dynamic(
-  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
-  { ssr: false, loading: () => <div style={{ padding: 40, textAlign: "center", color: "#e2c275" }}>🌍 Loading Live Satellite & Corridor Map...</div> }
-);
+type PortalType = "expert" | "organization" | "partner" | "investor";
+type ActivePortal = { type: PortalType; module?: string };
 
-const modules = [
-  "01. Global Projects (Corridors & Portfolio)",
-  "02. Master Plan (Regional Connectivity)",
-  "03. Engineering Center (Bridges, Tunnels, Geotechnics)",
-  "04. Expert Network (Peer Review & Standards)",
-  "05. Investor Center (PPP, ROI & Finance)",
-  "06. Organization Hub (Universities & Multilaterals)",
-  "07. Partnership Center (Consortiums & JVs)",
-  "08. Document Library (Feasibility & Policy)",
-  "09. Project Tracking (Lifecycle Delivery)",
-  "10. Strategic Sectors (Rail, Energy, Water, Agri)",
+const portalOptions: Array<{ type: PortalType; number: string; labelKey: string }> = [
+  { type: "expert", number: "01", labelKey: "join_expert" },
+  { type: "organization", number: "02", labelKey: "join_organization" },
+  { type: "partner", number: "03", labelKey: "become_partner" },
+  { type: "investor", number: "04", labelKey: "investment_opportunities" }
 ];
 
-const provinces = [
-  "All Afghanistan (National / Regional)",
-  "Kabul", "Herat", "Balkh (Mazar-i-Sharif)", "Kandahar",
-  "Bamyan", "Nangarhar", "Kunduz", "Badakhshan", "Nimroz",
+type ModuleCard = {
+  symbol: string;
+  title: string;
+  description: string;
+  action: string;
+} & ({ portal: PortalType; href?: never } | { href: string; portal?: never });
+
+const moduleCards: ModuleCard[] = [
+  { symbol: "↗", title: "module_projects", description: "module_projects_desc", action: "learn_more", portal: "investor" },
+  { symbol: "⌖", title: "module_master", description: "module_master_desc", action: "view_network", href: "/master-plan" },
+  { symbol: "⌁", title: "module_engineering", description: "module_engineering_desc", action: "share_expertise", portal: "expert" },
+  { symbol: "◎", title: "module_experts", description: "module_experts_desc", action: "register_expert", href: "/network/engineers/register" },
+  { symbol: "◇", title: "module_investor", description: "module_investor_desc", action: "investor_inquiry", portal: "investor" },
+  { symbol: "▤", title: "module_orgs", description: "module_orgs_desc", action: "join_organization", portal: "organization" },
+  { symbol: "⇄", title: "module_partners", description: "module_partners_desc", action: "become_partner", portal: "partner" },
+  { symbol: "▤", title: "module_library", description: "module_library_desc", action: "contribute_research", portal: "partner" },
+  { symbol: "◷", title: "module_tracking", description: "module_tracking_desc", action: "view_lifecycle", href: "#lifecycle" },
+  { symbol: "✳", title: "module_sectors", description: "module_sectors_desc", action: "view_sectors", href: "#sectors" }
 ];
 
-function CopilotContent() {
-  const searchParams = useSearchParams();
-  const initialModule = searchParams.get("module") || modules[0];
-  const autoRun = searchParams.get("auto") === "1";
+const regions = ["west", "north", "central", "south", "east"] as const;
+const pipeline = [
+  { number: "01", title: "pipeline_rail", stage: "stage_concept" },
+  { number: "02", title: "pipeline_logistics", stage: "stage_exploration" },
+  { number: "03", title: "pipeline_energy", stage: "stage_concept" },
+  { number: "04", title: "pipeline_water", stage: "stage_exploration" }
+] as const;
+const capabilities = ["cap_rail", "cap_tunnels", "cap_bridges", "cap_geo", "cap_energy", "cap_standards"] as const;
+const lifecycleStages = [
+  { stage: "stage_concept", description: "lifecycle_concept_desc" },
+  { stage: "stage_feasibility", description: "lifecycle_feasibility_desc" },
+  { stage: "stage_structuring", description: "lifecycle_structuring_desc" },
+  { stage: "stage_implementation", description: "lifecycle_implementation_desc" }
+] as const;
+const sectors = [
+  "sector_rail", "sector_transport", "sector_energy", "sector_water", "sector_agriculture",
+  "sector_health", "sector_education", "sector_urban", "sector_industry", "sector_digital"
+] as const;
+const inquirySectors = [
+  "sector_infra_transport", "sector_power", "sector_water_resources", "sector_agriculture",
+  "sector_health", "sector_education", "sector_digital_tech", "sector_urban_dev", "sector_industry"
+] as const;
 
-  const [selectedModule, setSelectedModule] = useState(initialModule);
-  const [selectedProvince, setSelectedProvince] = useState(provinces[0]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [autoDone, setAutoDone] = useState(false);
-  const [messages, setMessages] = useState([
-    { role: "assistant", content: `🚀 Live Command Center Active: ${initialModule}\nLoading live map & Gemini 3 engineering blueprint...` },
-  ]);
-
-  const handleSend = async (customPrompt?: string, modOverride?: string) => {
-    const textToSend = customPrompt || input;
-    const activeMod = modOverride || selectedModule;
-    if (!textToSend.trim() || loading) return;
-
-    setMessages((p) => [...p, { role: "user", content: textToSend }]);
-    setInput("");
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/copilot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: textToSend, moduleContext: activeMod, province: selectedProvince }),
-      });
-      const data = await res.json();
-      setMessages((p) => [...p, { role: "assistant", content: data.reply || "No response." }]);
-    } catch {
-      setMessages((p) => [...p, { role: "assistant", content: "Error connecting to AFGI AI Server." }]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (autoRun && !autoDone) {
-      setAutoDone(true);
-      handleSend(
-        `Generate a world-class engineering blueprint for "${initialModule}" in Afghanistan: 1) Modern Construction Methodology (TBM tunneling, high-speed rail, smart grid), 2) Step-by-Step Execution Phases, 3) Engineering Standards, 4) Bankable PPP Financial Model & ROI, 5) Regional Connectivity Impact.`,
-        initialModule
-      );
-    }
-  }, [autoRun, autoDone, initialModule]);
+export default function HomePage() {
+  const { t, locale } = useLanguage();
+  const sovereign = sovereignCopy[locale];
+  const [activePortal, setActivePortal] = useState<ActivePortal | null>(null);
+  const [activeRegion, setActiveRegion] = useState<(typeof regions)[number]>("central");
+  const openPortal = (type: PortalType, module?: string) => setActivePortal({ type, module });
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#071a14", color: "#f3efe6", padding: "32px 20px", fontFamily: "system-ui, sans-serif" }}>
-      <div style={{ maxWidth: 1250, margin: "0 auto" }}>
-        <div style={{ borderBottom: "1px solid rgba(197,160,89,0.35)", paddingBottom: 20, marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+    <>
+      <section className="hero">
+        <Afghanistan2040Visual />
+        <div className="hero-grid container">
+          <div className="hero-copy">
+            <p className="eyebrow"><span />{t("hero_eyebrow")}</p>
+            <h1>{t("hero_title")}</h1>
+            <p className="hero-intro">{t("hero_subtitle")}</p>
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/manifesto">{t("manifesto_cta")} <span>→</span></Link>
+              <Link className="text-link" href="/ai-copilot">{sovereign.navCopilot} <span>↗</span></Link>
+              <Link className="text-link" href="/network/engineers">{t("module_experts")} <span>↓</span></Link>
+            </div>
+            <p className="hero-note"><span className="status-dot" />{t("hero_status")}</p>
+          </div>
+        </div>
+        <div className="portal-wrap container">
+          <p className="portal-heading">{t("portal_prompt")}</p>
+          <div className="portal-grid">
+            {portalOptions.map(({ type, number, labelKey }) => (
+              <button className="portal-card" key={type} onClick={() => openPortal(type)} type="button">
+                <span className="portal-icon" aria-hidden="true">{number}</span>
+                <span className="portal-label">{t(labelKey)}</span>
+                <span className="portal-arrow" aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <VideoShowcase />
+
+      <section className="intro-section section" id="platform">
+        <div className="container intro-layout">
           <div>
-            <span style={{ display: "inline-block", backgroundColor: "rgba(197,160,89,0.18)", border: "1px solid rgba(197,160,89,0.45)", color: "#e2c275", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
-              🛰️ AFGI Live Digital Twin + Gemini 3 Autonomous Architect
-            </span>
-            <h1 style={{ fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, color: "#fff", margin: 0 }}>{selectedModule}</h1>
+            <p className="section-kicker">{t("platform_kicker")}</p>
+            <h2>{t("platform_title")}</h2>
           </div>
-          <a href="/" style={{ padding: "10px 18px", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)", color: "#e2c275", border: "1px solid rgba(197,160,89,0.3)", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
-            ← Back to All 10 Modules
-          </a>
-        </div>
-
-        <div style={{ marginBottom: 28, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(197,160,89,0.4)", backgroundColor: "#0c2920" }}>
-          <div style={{ padding: "12px 20px", backgroundColor: "#092119", borderBottom: "1px solid rgba(197,160,89,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#e2c275" }}>🌍 LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP</span>
-            <span style={{ fontSize: 12, color: "#9ee6c5" }}>● Real-Time Telemetry Active</span>
-          </div>
-          <div style={{ height: 360, width: "100%" }}>
-            <LeafletDigitalTwin />
+          <div className="intro-copy">
+            <p>{t("platform_intro")}</p>
+            <p className="small-note">{t("independent_note")}</p>
           </div>
         </div>
+      </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, alignItems: "start" }}>
-          <div style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, padding: 22 }}>
-            <div style={{ marginBottom: 18 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>📑 Switch Active Module</label>
-              <select
-                value={selectedModule}
-                onChange={(e) => {
-                  const m = e.target.value;
-                  setSelectedModule(m);
-                  handleSend(`Generate complete construction methodology, engineering standards, and investment blueprint for ${m} in ${selectedProvince}.`, m);
-                }}
-                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
-              >
-                {!modules.includes(selectedModule) && <option value={selectedModule}>{selectedModule}</option>}
-                {modules.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </div>
-
-            <div style={{ marginBottom: 22 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>🧭 Target Province / Corridor</label>
-              <select
-                value={selectedProvince}
-                onChange={(e) => setSelectedProvince(e.target.value)}
-                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
-              >
-                {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </div>
-
-            <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 16 }}>
-              <p style={{ fontSize: 13, color: "#d6d1c4", marginBottom: 10, fontWeight: 600 }}>Instant Deep-Dive Commands:</p>
-              <button onClick={() => handleSend(`Show exact step-by-step modern construction methodology, machinery required (TBM, smart grid, rail tech), and timeline for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                🏗️ Modern Construction Methodology & Tech
-              </button>
-              <button onClick={() => handleSend(`Calculate full Capex, PPP investment structure, ROI/IRR, and international financing options for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                💰 Financial Model, Capex & PPP Structure
-              </button>
-              <button onClick={() => handleSend(`I want to register as an Engineer / Partner for ${selectedModule}. Register me and issue my AFGI-ID.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer" }}>
-                🪪 Instant Engineer / Partner Registration
-              </button>
-            </div>
+      <section className="section manifesto-feature">
+        <div className="container manifesto-feature-grid">
+          <div>
+            <p className="section-label">{t("manifesto_label")}</p>
+            <h2>{t("home_manifesto_title")}<br /><em>{t("manifesto_title")}</em></h2>
           </div>
+          <div>
+            <p>{t("home_manifesto_intro")}</p>
+            <p>{t("manifesto_intro")}</p>
+            <Link className="button button-dark" href="/manifesto">{t("manifesto_cta")} <span>→</span></Link>
+          </div>
+        </div>
+      </section>
 
-          <div style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 620 }}>
-            <div style={{ flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
-              {messages.map((msg, i) => (
-                <div key={i} style={{ display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
-                  <div style={{ maxWidth: "88%", padding: "16px 20px", borderRadius: 14, fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", backgroundColor: msg.role === "user" ? "#c5a059" : "#071a14", color: msg.role === "user" ? "#071a14" : "#f3efe6", fontWeight: msg.role === "user" ? 600 : 400, border: msg.role === "user" ? "none" : "1px solid rgba(197,160,89,0.25)" }}>
-                    {msg.content}
-                  </div>
-                </div>
+      <section className="master-plan section" id="master-plan">
+        <div className="container">
+          <div className="section-heading">
+            <div><p className="section-kicker light">{t("master_kicker")}</p><h2>{t("master_title")}</h2></div>
+            <p>{t("master_intro")}</p>
+          </div>
+          <div className="network-panel">
+            <div className="network-visual">
+              <svg className="network-lines" viewBox="0 0 760 360" role="img" aria-labelledby="network-title network-description">
+                <title id="network-title">{t("network_svg_title")}</title>
+                <desc id="network-description">{t("network_svg_desc")}</desc>
+                <path className="network-main" d="M92 179 C180 125 218 250 312 180 S445 100 520 175 S641 220 690 140" />
+                <path className="network-branch" d="M312 180 C350 115 358 78 405 54" />
+                <path className="network-branch" d="M312 180 C365 250 402 287 465 310" />
+                <path className="network-branch" d="M520 175 C553 115 594 86 655 65" />
+              </svg>
+              {regions.map((region) => (
+                <button
+                  aria-pressed={activeRegion === region}
+                  className={`region-node node-${region}${activeRegion === region ? " is-active" : ""}`}
+                  key={region}
+                  onClick={() => setActiveRegion(region)}
+                  type="button"
+                >
+                  <span /><b>{t(`region_${region}`)}</b>
+                </button>
               ))}
-              {loading && <div style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>⚡ Gemini 3 is engineering the complete construction blueprint & live analysis...</div>}
+              <div className="map-caption"><span className="map-caption-dot" /><span>{t("conceptual_map")}</span></div>
             </div>
+            <aside className="region-detail" aria-live="polite">
+              <p className="section-kicker">{t("planning_focus")}</p>
+              <h3>{t(`region_${activeRegion}`)}</h3>
+              <p>{t(`region_${activeRegion}_desc`)}</p>
+              <span className="detail-rule" />
+              <p className="small-note">{t("map_disclaimer")}</p>
+              <button className="text-button" onClick={() => openPortal("partner", t("master_title"))} type="button">
+                <span>{t("discuss_network")}</span><span className="directional" aria-hidden="true">→</span>
+              </button>
+            </aside>
+          </div>
+        </div>
+      </section>
+<section className="modules-section section" id="modules" style={{ background: "linear-gradient(180deg, #071a14 0%, #0b241c 100%)", padding: "80px 0", borderTop: "1px solid rgba(197, 160, 89, 0.25)", borderBottom: "1px solid rgba(197, 160, 89, 0.25)" }}>
+        <div className="container">
+          <div className="section-heading" style={{ marginBottom: "48px" }}>
+            <p className="section-kicker" style={{ color: "#e2c275", letterSpacing: "0.14em" }}>{t("modules_kicker")}</p>
+            <h2 style={{ color: "#ffffff", fontSize: "clamp(2rem, 3.5vw, 3rem)" }}>{t("modules_title")}</h2>
+            <p style={{ color: "#d6d1c4", maxWidth: "680px" }}>{t("modules_intro")}</p>
+          </div>
+          <div className="module-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "22px" }}>
+            {moduleCards.map((module, index) => {
+              const num = String(index + 1).padStart(2, "0");
+              const titleText = t(module.title);
+              const aiUrl = `/ai-copilot?module=${encodeURIComponent(`${num}. ${titleText}`)}&auto=1`;
+              return (
+                <Link
+                  href={aiUrl}
+                  key={module.title}
+                  style={{
+                    textDecoration: "none",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    background: "rgba(12, 41, 32, 0.85)",
+                    border: "1px solid rgba(197, 160, 89, 0.35)",
+                    borderRadius: "18px",
+                    padding: "26px",
+                    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.35)",
+                    transition: "all 0.3s ease",
+                  }}
+                >
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 800, color: "#071a14", backgroundColor: "#e2c275", padding: "4px 10px", borderRadius: "8px" }}>
+                        {num}
+                      </span>
+                      <span style={{ fontSize: "20px", color: "#e2c275" }} aria-hidden="true">
+                        {module.symbol}
+                      </span>
+                    </div>
+                    <h3 style={{ color: "#ffffff", fontSize: "19px", fontWeight: 700, marginBottom: "10px" }}>
+                      {titleText}
+                    </h3>
+                    <p style={{ color: "#c8c2b4", fontSize: "14px", lineHeight: "1.6", marginBottom: "22px" }}>
+                      {t(module.description)}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "14px", color: "#e2c275", fontSize: "13px", fontWeight: 700 }}>
+                    <span>✨ Launch Live Map & AI</span>
+                    <span>→</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+        <div className="container projects-layout">
+          <div className="projects-copy">
+            <p className="section-kicker light">{t("projects_kicker")}</p>
+            <h2>{t("projects_title")}</h2>
+            <p>{t("projects_intro")}</p>
+            <button className="button button-lime" onClick={() => openPortal("investor")} type="button">
+              <span>{t("explore_investment")}</span><span className="directional" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div className="pipeline-list">
+            {pipeline.map(({ number, title, stage }) => (
+              <button key={title} onClick={() => openPortal("investor", t(title))} type="button">
+                <span>{number}</span><strong>{t(title)}</strong><span className="pipeline-tag">{t(stage)}</span>
+              </button>
+            ))}
+            <p className="pipeline-disclaimer">{t("pipeline_disclaimer")}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="engineering-section section">
+        <div className="container engineering-layout">
+          <div>
+            <p className="section-kicker">{t("engineering_kicker")}</p>
+            <h2>{t("engineering_title")}</h2>
+            <p className="engineering-intro">{t("engineering_intro")}</p>
+          </div>
+          <div className="capability-grid">
+            {capabilities.map((capability, index) => (
+              <div key={capability}><span>{String(index + 1).padStart(2, "0")}</span><strong>{t(capability)}</strong></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lifecycle-section section" id="lifecycle">
+        <div className="container">
+          <div className="section-heading">
+            <div><p className="section-kicker">{t("lifecycle_kicker")}</p><h2>{t("lifecycle_title")}</h2></div>
+            <p>{t("lifecycle_intro")}</p>
+          </div>
+          <div className="lifecycle-track">
+            {lifecycleStages.map(({ stage, description }, index) => (
+              <div key={stage}><span>{String(index + 1).padStart(2, "0")}</span><i /><strong>{t(stage)}</strong><p>{t(description)}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sectors-section section" id="sectors">
+        <div className="container">
+          <div className="section-heading">
+            <div><p className="section-kicker">{t("sectors_kicker")}</p><h2>{t("sectors_title")}</h2></div>
+            <p>{t("sectors_intro")}</p>
+          </div>
+          <div className="sector-chips">{sectors.map((sector) => <span key={sector}>{t(sector)}</span>)}</div>
+        </div>
+      </section>
+
+      <section className="section contributor-feature">
+        <div className="container contributor-feature-grid">
+          <div>
+            <p className="section-label">{t("module_experts")}</p>
+            <h2>{t("home_registry_title")}</h2>
+          </div>
+          <div>
+            <p>{t("home_registry_intro")}</p>
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/network/engineers/register">{t("registry_register")} <span>→</span></Link>
+              <Link className="text-link" href="/network/engineers">{t("registry_title")} <span>↗</span></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="closing-section">
+        <div className="container closing-layout">
+          <div><p className="section-kicker light">{t("closing_kicker")}</p><h2>{t("closing_title")}</h2></div>
+          <div className="closing-actions">
+            <button className="button button-lime" onClick={() => openPortal("expert")} type="button">{t("join_expert")} <span>→</span></button>
+            <button className="button button-outline" onClick={() => openPortal("organization")} type="button">{t("join_organization")} <span>→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <PortalInquiryDialog portal={activePortal} onClose={() => setActivePortal(null)} t={t} />
+    </>
+  );
+}
+
+function PortalInquiryDialog({
+  portal,
+  onClose,
+  t
+}: {
+  portal: ActivePortal | null;
+  onClose: () => void;
+  t: (key: string) => string;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!portal) return;
+    setSending(false);
+    setSent(false);
+    setFailed(false);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
+  }, [portal]);
+
+  if (!portal) return null;
+
+  const titleKey = `inquiry_title_${portal.type}`;
+  const descriptionKey = `inquiry_desc_${portal.type}`;
+  const roleDefault = portal.type === "expert" ? "expert"
+    : portal.type === "investor" ? "investor"
+    : portal.type === "partner" ? "institution" : "company";
+
+  async function submitInquiry(event: FormEvent<HTMLFormElement>) {
+    if (!portal) return;
+    event.preventDefault();
+    setSending(true);
+    setFailed(false);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    data.set("portal", portal.type);
+    data.set("_subject", portal.module ? `${t(titleKey)} — ${portal.module}` : t(titleKey));
+    if (portal.module) data.set("platform_module", portal.module);
+
+    try {
+      const response = await fetch("https://formspree.io/f/xoewjzdw", {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) {
+        setFailed(true);
+        return;
+      }
+      setSent(true);
+      form.reset();
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function closeDialog() {
+    dialogRef.current?.close();
+    onClose();
+  }
+
+  return (
+    <dialog
+      aria-labelledby="portal-dialog-title"
+      className="portal-dialog"
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeDialog();
+      }}
+      ref={dialogRef}
+    >
+      <div className="portal-dialog-inner">
+        <button aria-label={t("close")} className="portal-dialog-close" onClick={closeDialog} type="button">×</button>
+        <p className="app-kicker">{t("inquiry_kicker")}</p>
+        <h2 id="portal-dialog-title">{t(portal.module ? "inquiry_title_module" : titleKey)}</h2>
+        <p className="portal-dialog-intro">{t(portal.module ? "inquiry_desc_module" : descriptionKey)}</p>
+        {sent ? (
+          <div className="portal-status" role="status">
+            <strong>{t("form_success_title")}</strong><p>{t("form_success_message")}</p>
+            {portal.type === "expert" && <Link href="/network/engineers/register" onClick={closeDialog}>{t("registry_register")} →</Link>}
+          </div>
+        ) : (
+          <form className="app-form" onSubmit={submitInquiry}>
+            <input name="portal" type="hidden" value={portal.type} />
+            {portal.module && <input name="platform_module" type="hidden" value={portal.module} />}
+            <div className="app-form-grid">
+              <label>{t("form_name")} *<input autoComplete="name" maxLength={120} name="name" required /></label>
+              <label>{t("form_org")}<input autoComplete="organization" maxLength={180} name="organization" /></label>
+              <label>{t("form_email")} *<input autoComplete="email" maxLength={254} name="email" required type="email" /></label>
+              <label>{t("form_role")} *
+                <select defaultValue={roleDefault} name="role" required>
+                  <option value="investor">{t("role_investor")}</option>
+                  <option value="expert">{t("role_expert")}</option>
+                  <option value="company">{t("role_company")}</option>
+                  <option value="institution">{t("role_institution")}</option>
+                  <option value="other">{t("role_other")}</option>
+                </select>
+              </label>
+              <label className="wide">{t("form_sector")}
+                <select defaultValue="" name="sector">
+                  <option value="">{t("sector_all")}</option>
+                  {inquirySectors.map((sector) => <option key={sector} value={t(sector)}>{t(sector)}</option>)}
+                </select>
+              </label>
+              <label className="wide">{t("form_message")} *
+                <textarea maxLength={4000} minLength={10} name="message" required rows={4} />
+              </label>
+            </div>
+            {failed && <p className="portal-status portal-error" role="alert">{t("form_error")}</p>}
+            <button className="app-button" disabled={sending} type="submit">{sending ? t("form_sending") : t("form_submit")}</button>
+          </form>
+        )}
+      </div>
+    </dialog>
+  );
+}
