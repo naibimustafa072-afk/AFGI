@@ -93,13 +93,31 @@ function CopilotBox() {
 
             <button onClick={() => send(`Step-by-step modern construction method & machinery for ${selectedMod} in ${province}`)} style={{ width: "100%", padding: 10, background: "#ffffff11", color: "#fff", border: "1px solid #c5a05955", borderRadius: 8, marginBottom: 8, cursor: "pointer", textAlign: "left" }}>🏗️ Construction Methodology</button>
             <button onClick={() => send(`Register me as an Engineer / Partner in AFGI and issue my AFGI-ID`)} style={{ width: "100%", padding: 10, background: "#ffffff11", color: "#fff", border: "1px solid #c5a05955", borderRadius: 8, cursor: "pointer", textAlign: "left" }}>🪪 Register Engineer / Partner</button>
-          </div>
-
-          <div style={{ background: "#0c2920", borderRadius: 14, border: "1px solid #c5a05944", display: "flex", flexDirection: "column", height: 500 }}>
-            <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-              {msgs.map((m, i) => (
-                <div key={i} style={{ alignSelf: m.role === "user" ? "flex-end" : "flex-start", background: m.role === "user" ? "#c5a059" : "#071a14", color: m.role === "user" ? "#071a14" : "#fff", padding: "12px 16px", borderRadius: 12, maxWidth: "85%", whiteSpace: "pre-wrap", fontSize: 14 }}>
-                  {m.text}
+       {msgs.map((m, i) => {
+  const isRTL = /[\u0600-\u06FF]/.test(m.text);
+  const cleanText = m.text.replace(/\*\*/g, "");
+  return (
+    <div
+      key={i}
+      dir={isRTL ? "rtl" : "ltr"}
+      style={{
+        alignSelf: m.role === "user" ? "flex-end" : "flex-start",
+        textAlign: isRTL ? "right" : "left",
+        background: m.role === "user" ? "#d4af37" : "#071a12",
+        color: m.role === "user" ? "#05140e" : "#ffffff",
+        border: m.role === "user" ? "none" : "1px solid rgba(212, 175, 55, 0.3)",
+       
+        borderRadius: 12,
+        maxWidth: "85%",
+        lineHeight: 1.85,
+        whiteSpace: "pre-wrap",
+        fontFamily: "inherit"
+      }}
+    >
+      {cleanText}
+    </div>
+  );
+})}
                 </div>
               ))}
               {loading && <div style={{ color: "#e2c275" }}>⚡ Gemini 3 analyzing...</div>}
