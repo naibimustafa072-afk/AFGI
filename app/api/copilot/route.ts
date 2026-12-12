@@ -22,7 +22,7 @@ Rules:
 
     const sub = "generativelanguage";
     const domain = "googleapis.com";
-    const url = `https://${sub}.${domain}/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    const url = `https://${sub}.${domain}/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
     const response = await fetch(url, {
       method: "POST",
