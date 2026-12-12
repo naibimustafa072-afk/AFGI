@@ -86,6 +86,8 @@ export function SiteFooter() {
           <Link href="/press">{t("nav_press")}</Link>
           <Link href="/admin">{t("admin_title")}</Link>
         </div>
+          <Link href="/impressum">Impressum</Link>
+          <Link href="/privacy">Privacy / Datenschutz</Link>     
       </div>
       <div className="container footer-bottom">
         <p>{t("footer_disclaimer")}</p>
