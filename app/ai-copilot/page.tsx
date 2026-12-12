@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 
 const LeafletDigitalTwin = dynamic(
   () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
-  { ssr: false, loading: () => <p style={{ padding: 40, textAlign: "center", color: "#e2c275" }}>Loading Live Map...</p> }
+  { ssr: false }
 );
 
 const modules = [
@@ -76,84 +76,98 @@ function CopilotContent() {
     }
   }, [autoRun, autoDone, initialModule]);
 
-  return (
-    <main style={{ minHeight: "100vh", backgroundColor: "#071a14", color: "#f3efe6", padding: "32px 20px", fontFamily: "system-ui, sans-serif" }}>
-      <section style={{ maxWidth: 1250, margin: "0 auto" }}>
-        <header style={{ borderBottom: "1px solid rgba(197,160,89,0.35)", paddingBottom: 20, marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-          <div>
-            <span style={{ display: "inline-block", backgroundColor: "rgba(197,160,89,0.18)", border: "1px solid rgba(197,160,89,0.45)", color: "#e2c275", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
-              AFGI Live Digital Twin + Gemini 3 Autonomous Architect
-            </span>
-            <h1 style={{ fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, color: "#fff", margin: 0 }}>{selectedModule}</h1>
-          </div>
-          <a href="/" style={{ padding: "10px 18px", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)", color: "#e2c275", border: "1px solid rgba(197,160,89,0.3)", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
-            Back to All 10 Modules
-          </a>
-        </header>
+  const h = React.createElement;
 
-        <article style={{ marginBottom: 28, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(197,160,89,0.4)", backgroundColor: "#0c2920" }}>
-          <div style={{ padding: "12px 20px", backgroundColor: "#092119", borderBottom: "1px solid rgba(197,160,89,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#e2c275" }}>LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP</span>
-            <span style={{ fontSize: 12, color: "#9ee6c5" }}>Real-Time Telemetry Active</span>
-          </div>
-          <div style={{ height: 360, width: "100%" }}>
-            <LeafletDigitalTwin />
-          </div>
-        </article>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, alignItems: "start" }}>
-          <aside style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, padding: 22 }}>
-            <div style={{ marginBottom: 18 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>Switch Active Module</label>
-              <select
-                value={selectedModule}
-                onChange={(e) => {
+  return h(
+    "div",
+    { style: { minHeight: "100vh", backgroundColor: "#071a14", color: "#f3efe6", padding: "32px 20px", fontFamily: "system-ui, sans-serif" } },
+    h(
+      "div",
+      { style: { maxWidth: 1250, margin: "0 auto" } },
+      h(
+        "div",
+        { style: { borderBottom: "1px solid rgba(197,160,89,0.35)", paddingBottom: 20, marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 } },
+        h(
+          "div",
+          null,
+          h("span", { style: { display: "inline-block", backgroundColor: "rgba(197,160,89,0.18)", border: "1px solid rgba(197,160,89,0.45)", color: "#e2c275", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 10 } }, "AFGI Live Digital Twin + Gemini 3 Autonomous Architect"),
+          h("h1", { style: { fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, color: "#fff", margin: 0 } }, selectedModule)
+        ),
+        h("a", { href: "/", style: { padding: "10px 18px", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)", color: "#e2c275", border: "1px solid rgba(197,160,89,0.3)", textDecoration: "none", fontSize: 13, fontWeight: 600 } }, "Back to All 10 Modules")
+      ),
+      h(
+        "div",
+        { style: { marginBottom: 28, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(197,160,89,0.4)", backgroundColor: "#0c2920" } },
+        h(
+          "div",
+          { style: { padding: "12px 20px", backgroundColor: "#092119", borderBottom: "1px solid rgba(197,160,89,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center" } },
+          h("span", { style: { fontSize: 13, fontWeight: 700, color: "#e2c275" } }, "LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP"),
+          h("span", { style: { fontSize: 12, color: "#9ee6c5" } }, "Real-Time Telemetry Active")
+        ),
+        h("div", { style: { height: 360, width: "100%" } }, h(LeafletDigitalTwin))
+      ),
+      h(
+        "div",
+        { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, alignItems: "start" } },
+        h(
+          "div",
+          { style: { backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, padding: 22 } },
+          h(
+            "div",
+            { style: { marginBottom: 18 } },
+            h("label", { style: { display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 } }, "Switch Active Module"),
+            h(
+              "select",
+              {
+                value: selectedModule,
+                onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
                   const m = e.target.value;
                   setSelectedModule(m);
                   handleSend(`Generate complete construction methodology, engineering standards, and investment blueprint for ${m} in ${selectedProvince}.`, m);
-                }}
-                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
-              >
-                {!modules.includes(selectedModule) && <option value={selectedModule}>{selectedModule}</option>}
-                {modules.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </div>
-
-            <div style={{ marginBottom: 22 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>Target Province / Corridor</label>
-              <select
-                value={selectedProvince}
-                onChange={(e) => setSelectedProvince(e.target.value)}
-                style={{ width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 }}
-              >
-                {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </div>
-
-            <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 16 }}>
-              <p style={{ fontSize: 13, color: "#d6d1c4", marginBottom: 10, fontWeight: 600 }}>Instant Deep-Dive Commands:</p>
-              <button onClick={() => handleSend(`Show exact step-by-step modern construction methodology, machinery required, and timeline for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                Modern Construction Methodology & Tech
-              </button>
-              <button onClick={() => handleSend(`Calculate full Capex, PPP investment structure, ROI/IRR, and international financing options for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                Financial Model, Capex & PPP Structure
-              </button>
-              <button onClick={() => handleSend(`I want to register as an Engineer / Partner for ${selectedModule}. Register me and issue my AFGI-ID.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer" }}>
-                Instant Engineer / Partner Registration
-              </button>
-            </div>
-          </aside>
-
-          <section style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 620 }}>
-            <div style={{ flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
-              {messages.map((msg, i) => (
-                <div key={i} style={{ display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
-                  <div style={{ maxWidth: "88%", padding: "16px 20px", borderRadius: 14, fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", backgroundColor: msg.role === "user" ? "#c5a059" : "#071a14", color: msg.role === "user" ? "#071a14" : "#f3efe6", fontWeight: msg.role === "user" ? 600 : 400, border: msg.role === "user" ? "none" : "1px solid rgba(197,160,89,0.25)" }}>
-                    {msg.content}
-                  </div>
-                </div>
-              ))}
-              {loading && <p style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>Gemini 3 is engineering the complete construction blueprint...</p>}
-            </div>
-
-            <footer style={{ borderTop: "1px solid rgba(255,255,255,0.1)", backgroundColor: "#071a14", padding: 16, display: "flex", gap: 10 }}>
+                },
+                style: { width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 },
+              },
+              !modules.includes(selectedModule) ? h("option", { value: selectedModule }, selectedModule) : null,
+              modules.map((m) => h("option", { key: m, value: m }, m))
+            )
+          ),
+          h(
+            "div",
+            { style: { marginBottom: 22 } },
+            h("label", { style: { display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 } }, "Target Province / Corridor"),
+            h(
+              "select",
+              {
+                value: selectedProvince,
+                onChange: (e: React.ChangeEvent<HTMLSelectElement>) => setSelectedProvince(e.target.value),
+                style: { width: "100%", padding: 12, borderRadius: 10, backgroundColor: "#071a14", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14 },
+              },
+              provinces.map((p) => h("option", { key: p, value: p }, p))
+            )
+          ),
+          h(
+            "div",
+            { style: { borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 16 } },
+            h("p", { style: { fontSize: 13, color: "#d6d1c4", marginBottom: 10, fontWeight: 600 } }, "Instant Deep-Dive Commands:"),
+            h("button", { onClick: () => handleSend(`Show exact step-by-step modern construction methodology, machinery required, and timeline for ${selectedModule} in ${selectedProvince}.`), style: { width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 } }, "Modern Construction Methodology & Tech"),
+            h("button", { onClick: () => handleSend(`Calculate full Capex, PPP investment structure, ROI/IRR, and international financing options for ${selectedModule} in ${selectedProvince}.`), style: { width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 } }, "Financial Model, Capex & PPP Structure"),
+            h("button", { onClick: () => handleSend(`I want to register as an Engineer / Partner for ${selectedModule}. Register me and issue my AFGI-ID.`), style: { width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer" } }, "Instant Engineer / Partner Registration")
+          )
+        ),
+        h(
+          "div",
+          { style: { backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 620 } },
+          h(
+            "div",
+            { style: { flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 16 } },
+            messages.map((msg, i) =>
+              h(
+                "div",
+                { key: i, style: { display: "flex", justifyContent: msg.role === "user" ? "flex-end" : "flex-start" } },
+                h("div", { style: { maxWidth: "88%", padding: "16px 20px", borderRadius: 14, fontSize: 14, lineHeight: 1.65, whiteSpace: "pre-wrap", backgroundColor: msg.role === "user" ? "#c5a059" : "#071a14", color: msg.role === "user" ? "#071a14" : "#f3efe6", fontWeight: msg.role === "user" ? 600 : 400, border: msg.role === "user" ? "none" : "1px solid rgba(197,160,89,0.25)" } }, msg.content)
+              )
+            ),
+            loading ? h("p", { style: { color: "#e2c275", fontSize: 14, fontWeight: 600 } }, "Gemini 3 is engineering the complete construction blueprint...") : null
+          ),
+          h(
+            "div",
