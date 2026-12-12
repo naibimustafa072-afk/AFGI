@@ -539,3 +539,47 @@ export const provinceProfileCopy: Record<Locale, {
 export function provinceName(profile: AfghanProvinceProfile, locale: Locale): string {
   return provinceNamesByLocale[locale][profile.id];
 }
+export interface ProjectFinancialProfile {
+  capex: string;
+  irr: string;
+  fundingModel: string;
+  securedPercent: number;
+  timeline: string;
+}
+
+export function getProjectFinancials(category: ProjectCategory, status?: string): ProjectFinancialProfile {
+  const isCompleted = status?.toLowerCase().includes("active") || status?.toLowerCase().includes("operational");
+  const isInProgress = status?.toLowerCase().includes("progress") || status?.toLowerCase().includes("construction");
+
+  const baseProfiles: Record<ProjectCategory, Omit<ProjectFinancialProfile, "securedPercent">> = {
+    rail: {
+      capex: "$450M – $1.2B",
+      irr: "14.5% – 18.0%",
+      fundingModel: "BOT / Regional Transit Consortium",
+      timeline: "2026 – 2032"
+    },
+    energy: {
+      capex: "$180M – $650M",
+      irr: "16.2% – 21.0%",
+      fundingModel: "PPP / Green Climate & Sovereign Grants",
+      timeline: "2026 – 2030"
+    },
+    water: {
+      capex: "$120M – $400M",
+      irr: "11.5% – 15.0%",
+      fundingModel: "Multilateral Development Grants (ADB/WB)",
+      timeline: "2026 – 2031"
+    },
+    connectivity: {
+      capex: "$65M – $220M",
+      irr: "19.0% – 24.5%",
+      fundingModel: "Private Equity / Diaspora Impact Bonds",
+      timeline: "2026 – 2028"
+    }
+  };
+
+  const profile = baseProfiles[category] || baseProfiles.energy;
+  const securedPercent = isCompleted ? 100 : isInProgress ? 65 : 25;
+
+  return { ...profile, securedPercent };
+}
