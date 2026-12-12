@@ -33,7 +33,7 @@ Rules:
 
  const sub = "generativelanguage";
 const domain = "googleapis.com";
-const url = `https://${sub}.${domain}/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`; 
+const url = `https://${sub}.${domain}/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`; 
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
