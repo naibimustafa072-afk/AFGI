@@ -155,6 +155,3 @@ function CopilotContent() {
               ))}
               {loading && <p style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>⚡ Gemini 3 is engineering the complete construction blueprint & live analysis...</p>}
             </div>
-
-            {React.createElement(
-              "footer",
