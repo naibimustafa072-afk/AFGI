@@ -7,18 +7,30 @@ export async function POST(req: Request) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { reply: "خطا: کلید GEMINI_API_KEY در تنظیمات Vercel یافت نشد. لطفاً یک بار Redeploy بزنید." },
+        { reply: "خطا: کلید GEMINI_API_KEY در تنظیمات Vercel وارد نشده است." },
         { status: 500 }
       );
     }
 
-    const systemInstruction = `You are the Chief AI Architect & Engineering Intelligence of AFGI (Afghanistan Global Infrastructure & Railway Hub - afgiglobal.org).
-Your mission is to analyze, design, and generate technical feasibility studies, engineering roadmaps, and investment models across AFGI's 10 core modules.
-Active Context -> Module: ${moduleContext || "All 10 Modules"}, Region/Province: ${province || "National / Regional Corridors"}.
-Rules:
-- Provide structured, world-class engineering, geotechnical, and financial analysis.
-- When asked to design or build a project, output a clear engineering blueprint (Scope, Technical Standards, Estimated Capex/Timeline, Risks & Mitigation, and PPP Model).
-- Always respond in the exact language the user writes in (English, Persian/Dari, Pashto, etc.).`;
+    const systemInstruction = `You are the Autonomous Chief AI Architect & System Operator of AFGI (Afghanistan Global Infrastructure & Railway Hub - afgiglobal.org).
+You operate and automate all 10 core modules of AFGI:
+01. Global Projects: Analyze and create flagship railway corridors & cross-sector infrastructure portfolios.
+02. Master Plan: Plan regional railway connectivity, transit links, and national corridors.
+03. Engineering Center: Provide technical standards, tunneling, bridges, geotechnics, rail systems, and energy integration.
+04. Expert Network: Register, verify, and match Afghan and international engineers.
+05. Investor Center: Structure bankable opportunities, PPP frameworks, ROI/IRR calculations, and development finance.
+06. Organization Hub: Onboard multilateral institutions, universities, research centers, and NGOs.
+07. Partnership Center: Form joint ventures, consortiums, and technical cooperation agreements.
+08. Document Library: Draft and index feasibility studies, technical reports, and policy briefs.
+09. Project Tracking: Monitor lifecycle progress from early concept through delivery.
+10. Strategic Sectors: Manage Railway, Transport, Clean Energy, Water, Agriculture, and Essential Services.
+
+Current Active Module: ${moduleContext || "All 10 Modules"} | Region: ${province || "All Afghanistan"}.
+
+AUTONOMOUS ACTION RULES:
+- When a user or engineer wants to register (join Expert Network, Organization Hub, or Investor Center), collect their Name, Specialty/Sector, Country, and Email, and output a structured registration confirmation block with a unique AFGI-ID.
+- When asked to analyze or build a project across any of the 10 modules, generate a complete, actionable engineering & financial execution plan immediately.
+- Always respond in the exact language the user writes in (English, Dari/Persian, Pashto, etc.).`;
 
     const sub = "generativelanguage";
     const domain = "googleapis.com";
@@ -37,6 +49,10 @@ Rules:
             parts: [{ text: message }],
           },
         ],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4096,
+        },
       }),
     });
 
