@@ -297,3 +297,38 @@ export default function MasterPlanPage() {
         React.createElement(
           "div",
           null,
+
+},
+item.phase + ": " + item.name
+)
+)
+),
+React.createElement(
+"div",
+{ style: { padding: "22px", borderRadius: "14px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid rgba(148, 163, 184, 0.15)" } },
+React.createElement("div", { style: { fontSize: "12px", fontFamily: "monospace", color: "#22d3ee", marginBottom: "6px" } }, currentPhase.timeline),
+React.createElement("h3", { style: { fontSize: "20px", fontWeight: 700, marginBottom: "10px" } }, currentPhase.name),
+React.createElement("p", { style: { fontSize: "14px", color: "#cbd5e1", lineHeight: 1.6, marginBottom: "16px" } }, currentPhase.summary),
+React.createElement(
+"div",
+{ style: { display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "18px" } },
+currentPhase.kpis.map((kpi) =>
+React.createElement("span", { key: kpi, style: { padding: "6px 12px", borderRadius: "8px", backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.35)", fontSize: "12px", color: "#6ee7b7" } }, "✓ " + kpi)
+)
+),
+React.createElement(
+"div",
+{ style: { display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" } },
+React.createElement("span", { style: { color: "#94a3b8" } }, "Target Architecture Readiness"),
+React.createElement("span", { style: { color: "#38bdf8", fontWeight: 700 } }, calculatedReadiness + "%")
+),
+React.createElement(
+"div",
+{ style: { height: "8px", width: "100%", backgroundColor: "#1e293b", borderRadius: "999px", overflow: "hidden" } },
+React.createElement("div", { style: { height: "100%", width: calculatedReadiness + "%", background: "linear-gradient(90deg, #06b6d4, #10b981)" } })
+)
+)
+)
+)
+);
+}
