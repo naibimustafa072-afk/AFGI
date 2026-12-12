@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Send, Bot, User, Sparkles, Compass, Layers, Loader2 } from "lucide-react";
 
 const modules = [
   "01. Global Projects (Corridors & Portfolio)",
@@ -83,8 +82,7 @@ export default function AICopilotPage() {
         <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between border-b border-[#c5a059]/30 pb-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#c5a059]/40 bg-[#c5a059]/10 px-3 py-1 text-xs font-medium text-[#e2c275] mb-2">
-              <Sparkles className="h-3.5 w-3.5" />
-              AFGI Live Intelligence — Powered by Gemini Pro
+              ✨ AFGI Live Intelligence — Powered by Gemini Pro
             </div>
             <h1 className="text-2xl md:text-4xl font-bold text-white">
               AFGI AI Engineering & Investment Copilot
@@ -98,9 +96,8 @@ export default function AICopilotPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-[#c5a059]/30 bg-[#0c2920] p-5 space-y-5 h-fit">
             <div>
-              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#e2c275] mb-2">
-                <Layers className="h-4 w-4" />
-                Select AFGI Module (01 - 10)
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#e2c275] mb-2">
+                📑 Select AFGI Module (01 - 10)
               </label>
               <select
                 value={selectedModule}
@@ -116,9 +113,8 @@ export default function AICopilotPage() {
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#e2c275] mb-2">
-                <Compass className="h-4 w-4" />
-                Target Region / Corridor
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#e2c275] mb-2">
+                🧭 Target Region / Corridor
               </label>
               <select
                 value={selectedProvince}
@@ -168,8 +164,8 @@ export default function AICopilotPage() {
                   }`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c5a059]/20 border border-[#c5a059]/50 text-[#e2c275]">
-                      <Bot className="h-4 w-4" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c5a059]/20 border border-[#c5a059]/50 text-[#e2c275] text-xs font-bold">
+                      AI
                     </div>
                   )}
                   <div
@@ -182,16 +178,15 @@ export default function AICopilotPage() {
                     {msg.content}
                   </div>
                   {msg.role === "user" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
-                      <User className="h-4 w-4" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white text-xs font-bold">
+                      You
                     </div>
                   )}
                 </div>
               ))}
               {loading && (
-                <div className="flex items-center gap-2 text-sm text-[#e2c275]">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Analyzing engineering data & generating blueprint...
+                <div className="flex items-center gap-2 text-sm text-[#e2c275] animate-pulse">
+                  ⏳ Analyzing engineering data & generating blueprint...
                 </div>
               )}
             </div>
@@ -210,8 +205,7 @@ export default function AICopilotPage() {
                 disabled={loading}
                 className="flex items-center gap-2 rounded-xl bg-[#c5a059] px-5 py-3 text-sm font-semibold text-[#071a14] hover:bg-[#d8b46c] disabled:opacity-50 transition"
               >
-                <Send className="h-4 w-4" />
-                Send
+                Send ➤
               </button>
             </div>
           </div>
