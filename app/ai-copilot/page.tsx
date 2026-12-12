@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 
 const LeafletDigitalTwin = dynamic(
   () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
-  { ssr: false, loading: () => <p style={{ padding: 40, textAlign: "center", color: "#e2c275" }}>🌍 Loading Live Corridor Map...</p> }
+  { ssr: false, loading: () => <p style={{ padding: 40, textAlign: "center", color: "#e2c275" }}>Loading Live Map...</p> }
 );
 
 const modules = [
@@ -39,7 +39,7 @@ function CopilotContent() {
   const [loading, setLoading] = useState(false);
   const [autoDone, setAutoDone] = useState(false);
   const [messages, setMessages] = useState([
-    { role: "assistant", content: `🚀 Live Command Center Active: ${initialModule}\nLoading live map & Gemini 3 engineering blueprint...` },
+    { role: "assistant", content: `Live Command Center Active: ${initialModule}` },
   ]);
 
   const handleSend = async (customPrompt?: string, modOverride?: string) => {
@@ -82,19 +82,19 @@ function CopilotContent() {
         <header style={{ borderBottom: "1px solid rgba(197,160,89,0.35)", paddingBottom: 20, marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
           <div>
             <span style={{ display: "inline-block", backgroundColor: "rgba(197,160,89,0.18)", border: "1px solid rgba(197,160,89,0.45)", color: "#e2c275", padding: "5px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
-              🛰️ AFGI Live Digital Twin + Gemini 3 Autonomous Architect
+              AFGI Live Digital Twin + Gemini 3 Autonomous Architect
             </span>
             <h1 style={{ fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 800, color: "#fff", margin: 0 }}>{selectedModule}</h1>
           </div>
           <a href="/" style={{ padding: "10px 18px", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)", color: "#e2c275", border: "1px solid rgba(197,160,89,0.3)", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
-            ← Back to All 10 Modules
+            Back to All 10 Modules
           </a>
         </header>
 
         <article style={{ marginBottom: 28, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(197,160,89,0.4)", backgroundColor: "#0c2920" }}>
           <div style={{ padding: "12px 20px", backgroundColor: "#092119", borderBottom: "1px solid rgba(197,160,89,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#e2c275" }}>🌍 LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP</span>
-            <span style={{ fontSize: 12, color: "#9ee6c5" }}>● Real-Time Telemetry Active</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#e2c275" }}>LIVE GEOSPATIAL CORRIDOR & INFRASTRUCTURE MAP</span>
+            <span style={{ fontSize: 12, color: "#9ee6c5" }}>Real-Time Telemetry Active</span>
           </div>
           <div style={{ height: 360, width: "100%" }}>
             <LeafletDigitalTwin />
@@ -104,7 +104,7 @@ function CopilotContent() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, alignItems: "start" }}>
           <aside style={{ backgroundColor: "#0c2920", border: "1px solid rgba(197,160,89,0.3)", borderRadius: 16, padding: 22 }}>
             <div style={{ marginBottom: 18 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>📑 Switch Active Module</label>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>Switch Active Module</label>
               <select
                 value={selectedModule}
                 onChange={(e) => {
@@ -120,7 +120,7 @@ function CopilotContent() {
             </div>
 
             <div style={{ marginBottom: 22 }}>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>🧭 Target Province / Corridor</label>
+              <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#e2c275", textTransform: "uppercase", marginBottom: 8 }}>Target Province / Corridor</label>
               <select
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
@@ -133,13 +133,13 @@ function CopilotContent() {
             <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 16 }}>
               <p style={{ fontSize: 13, color: "#d6d1c4", marginBottom: 10, fontWeight: 600 }}>Instant Deep-Dive Commands:</p>
               <button onClick={() => handleSend(`Show exact step-by-step modern construction methodology, machinery required, and timeline for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                🏗️ Modern Construction Methodology & Tech
+                Modern Construction Methodology & Tech
               </button>
               <button onClick={() => handleSend(`Calculate full Capex, PPP investment structure, ROI/IRR, and international financing options for ${selectedModule} in ${selectedProvince}.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer", marginBottom: 10 }}>
-                💰 Financial Model, Capex & PPP Structure
+                Financial Model, Capex & PPP Structure
               </button>
               <button onClick={() => handleSend(`I want to register as an Engineer / Partner for ${selectedModule}. Register me and issue my AFGI-ID.`)} style={{ width: "100%", textAlign: "left", padding: 12, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", color: "#fff", border: "1px solid rgba(197,160,89,0.3)", fontSize: 13, cursor: "pointer" }}>
-                🪪 Instant Engineer / Partner Registration
+                Instant Engineer / Partner Registration
               </button>
             </div>
           </aside>
@@ -153,5 +153,7 @@ function CopilotContent() {
                   </div>
                 </div>
               ))}
-              {loading && <p style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>⚡ Gemini 3 is engineering the complete construction blueprint & live analysis...</p>}
+              {loading && <p style={{ color: "#e2c275", fontSize: 14, fontWeight: 600 }}>Gemini 3 is engineering the complete construction blueprint...</p>}
             </div>
+
+            <footer style={{ borderTop: "1px solid rgba(255,255,255,0.1)", backgroundColor: "#071a14", padding: 16, display: "flex", gap: 10 }}>
