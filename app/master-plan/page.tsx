@@ -117,7 +117,6 @@ export default function MasterPlanPage() {
     `[${selectedProvince.toUpperCase()}] Quantum-encrypted governance ledger synced across 34 nodes.`,
   ];
 
-  // Live telemetry ticker
   useEffect(() => {
     const interval = setInterval(() => {
       setLiveStats((prev) => ({
@@ -129,9 +128,8 @@ export default function MasterPlanPage() {
       setLiveFeedIndex((prev) => (prev + 1) % liveLogs.length);
     }, 2600);
     return () => clearInterval(interval);
-  }, [selectedProvince]);
+  }, [selectedProvince, liveLogs.length]);
 
-  // Interactive 3D Neural Planetary / City Grid Canvas Background
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -173,7 +171,6 @@ export default function MasterPlanPage() {
       ctx.fillStyle = "rgba(4, 9, 20, 0.28)";
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle holographic perspective grid at bottom
       ctx.strokeStyle = "rgba(0, 240, 255, 0.06)";
       ctx.lineWidth = 1;
       const gridSpacing = 60;
@@ -191,7 +188,6 @@ export default function MasterPlanPage() {
         ctx.stroke();
       }
 
-      // Update & draw neural city nodes
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         n.x += n.vx * (0.6 + simulationBoost / 100);
@@ -201,7 +197,6 @@ export default function MasterPlanPage() {
         if (n.x < 0 || n.x > width) n.vx *= -1;
         if (n.y < 0 || n.y > height) n.vy *= -1;
 
-        // Mouse gravitational attraction
         const dxMouse = mouse.x - n.x;
         const dyMouse = mouse.y - n.y;
         const distMouse = Math.hypot(dxMouse, dyMouse);
@@ -210,7 +205,6 @@ export default function MasterPlanPage() {
           n.y += dyMouse * 0.004;
         }
 
-        // Connect nearby nodes
         for (let j = i + 1; j < nodes.length; j++) {
           const n2 = nodes[j];
           const dist = Math.hypot(n.x - n2.x, n.y - n2.y);
@@ -225,7 +219,6 @@ export default function MasterPlanPage() {
           }
         }
 
-        // Draw glowing node
         const glowRadius = n.radius + Math.sin(n.pulse) * 1.2;
         ctx.beginPath();
         ctx.arc(n.x, n.y, Math.max(0.8, glowRadius), 0, Math.PI * 2);
@@ -248,19 +241,23 @@ export default function MasterPlanPage() {
   const currentPhase = ROADMAP_PHASES[activePhaseIndex];
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#040914] text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950">
-      {/* LIVE INTERACTIVE 3D NEURAL BACKGROUND */}
-      <canvas
-        ref={canvasRef}
-        className="fixed inset-0 z-0 pointer-events-none"
-      />
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#040914] text-slate-100 font-sans">
+      <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none" />
 
-      {/* AMBIENT RADIAL GLOW */}
       <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(6,182,212,0.14),transparent_45%),radial-gradient(circle_at_80%_80%,rgba(16,185,129,0.12),transparent_45%)]" />
 
-      {/* MAIN CONTENT CONTAINER */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-        {/* TOP QUANTUM TELEMETRY HUD BAR */}
-        <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/70 backdrop-blur-xl p-4 shadow-[0_0_40px_rgba(6,182,212,0.12)]">
+        {/* TOP QUANTUM TELEMETRY HUD */}
+        <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/75 backdrop-blur-xl p-5 shadow-[0_0_40px_rgba(6,182,212,0.12)]">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">
+                  AFGI PLANETARY & URBAN NEURAL OS // LIVE TELEMETRY
+                </span>
+              </div>
+              <p className="text-sm font-mono text-emerald-300">
+                {liveLogs[liveFeedIndex]}
+              </p>
+            </div>
