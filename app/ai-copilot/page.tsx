@@ -171,3 +171,29 @@ function CopilotContent() {
           ),
           h(
             "div",
+h(
+            "div",
+            { style: { borderTop: "1px solid rgba(255,255,255,0.1)", backgroundColor: "#071a14", padding: 16, display: "flex", gap: 10 } },
+            h("input", {
+              type: "text",
+              value: input,
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value),
+              onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleSend(),
+              placeholder: "Ask or command in English, فارسی, پشتو...",
+              style: { flex: 1, padding: "12px 16px", borderRadius: 10, backgroundColor: "#0c2920", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", fontSize: 14, outline: "none" },
+            }),
+            h("button", { onClick: () => handleSend(), disabled: loading, style: { padding: "12px 24px", borderRadius: 10, backgroundColor: "#c5a059", color: "#071a14", fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer" } }, "Send")
+          )
+        )
+      )
+    )
+  );
+}
+
+export default function AICopilotPage() {
+  return React.createElement(
+    Suspense,
+    { fallback: React.createElement("p", { style: { minHeight: "100vh", backgroundColor: "#071a14", color: "#e2c275", textAlign: "center", paddingTop: 100 } }, "Loading...") },
+    React.createElement(CopilotContent)
+  );
+}
