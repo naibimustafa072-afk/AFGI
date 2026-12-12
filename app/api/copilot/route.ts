@@ -31,8 +31,9 @@ Rules:
 - When asked to design or build a project, output a clear engineering blueprint (Scope, Technical Standards, Estimated Capex/Timeline, Risks & Mitigation, and PPP Model).
 - Always respond in the exact language the user writes in (English, Persian/Dari, Pashto, etc.).`;
 
-    const url = "https://googleapis.com" + apiKey;
-
+ const sub = "generativelanguage";
+const domain = "googleapis.com";
+const url = `https://${sub}.${domain}/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`; 
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
