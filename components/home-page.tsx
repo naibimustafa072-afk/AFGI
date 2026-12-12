@@ -169,36 +169,61 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <section className="modules-section section" id="modules">
+<section className="modules-section section" id="modules" style={{ background: "linear-gradient(180deg, #071a14 0%, #0b241c 100%)", padding: "80px 0", borderTop: "1px solid rgba(197, 160, 89, 0.25)", borderBottom: "1px solid rgba(197, 160, 89, 0.25)" }}>
         <div className="container">
-          <div className="section-heading">
-            <div><p className="section-kicker">{t("modules_kicker")}</p><h2>{t("modules_title")}</h2></div>
-            <p>{t("modules_intro")}</p>
+          <div className="section-heading" style={{ marginBottom: "48px" }}>
+            <p className="section-kicker" style={{ color: "#e2c275", letterSpacing: "0.14em" }}>{t("modules_kicker")}</p>
+            <h2 style={{ color: "#ffffff", fontSize: "clamp(2rem, 3.5vw, 3rem)" }}>{t("modules_title")}</h2>
+            <p style={{ color: "#d6d1c4", maxWidth: "680px" }}>{t("modules_intro")}</p>
           </div>
-          <div className="module-grid">
-            {moduleCards.map((module, index) => (
-              <article className="module-card" key={module.title}>
-                <span className="module-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="module-symbol" aria-hidden="true">{module.symbol}</span>
-                <h3>{t(module.title)}</h3>
-                <p>{t(module.description)}</p>
-                {module.href ? (
-                  <Link className="module-link" href={module.href}>
-                    <span>{t(module.action)}</span><span className="directional" aria-hidden="true">→</span>
-                  </Link>
-                ) : module.portal ? (
-                  <button className="module-link" onClick={() => openPortal(module.portal, t(module.title))} type="button">
-                    <span>{t(module.action)}</span><span className="directional" aria-hidden="true">→</span>
-                  </button>
-                ) : null}
-              </article>
-            ))}
+          <div className="module-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "22px" }}>
+            {moduleCards.map((module, index) => {
+              const num = String(index + 1).padStart(2, "0");
+              const titleText = t(module.title);
+              const aiUrl = `/ai-copilot?module=${encodeURIComponent(`${num}. ${titleText}`)}&auto=1`;
+              return (
+                <Link
+                  href={aiUrl}
+                  key={module.title}
+                  style={{
+                    textDecoration: "none",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    background: "rgba(12, 41, 32, 0.85)",
+                    border: "1px solid rgba(197, 160, 89, 0.35)",
+                    borderRadius: "18px",
+                    padding: "26px",
+                    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.35)",
+                    transition: "all 0.3s ease",
+                  }}
+                >
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 800, color: "#071a14", backgroundColor: "#e2c275", padding: "4px 10px", borderRadius: "8px" }}>
+                        {num}
+                      </span>
+                      <span style={{ fontSize: "20px", color: "#e2c275" }} aria-hidden="true">
+                        {module.symbol}
+                      </span>
+                    </div>
+                    <h3 style={{ color: "#ffffff", fontSize: "19px", fontWeight: 700, marginBottom: "10px" }}>
+                      {titleText}
+                    </h3>
+                    <p style={{ color: "#c8c2b4", fontSize: "14px", lineHeight: "1.6", marginBottom: "22px" }}>
+                      {t(module.description)}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "14px", color: "#e2c275", fontSize: "13px", fontWeight: 700 }}>
+                    <span>✨ Launch Live Map & AI</span>
+                    <span>→</span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
-
-      <section className="projects-section section" id="projects">
         <div className="container projects-layout">
           <div className="projects-copy">
             <p className="section-kicker light">{t("projects_kicker")}</p>
