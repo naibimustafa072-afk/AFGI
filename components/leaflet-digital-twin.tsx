@@ -64,7 +64,7 @@ export function LeafletDigitalTwin() {
   const [selectedProject, setSelectedProject] = useState<TwinProject | null>(null);
   const [center, setCenter] = useState<[number, number]>([33.9391, 67.7100]);
   const [zoom, setZoom] = useState(6);
-
+  const [generatingPdf, setGeneratingPdf] = useState(false);
   useEffect(() => {
     let active = true;
     let map: LeafletMap | null = null;
@@ -90,6 +90,7 @@ export function LeafletDigitalTwin() {
         "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
         { maxZoom: 18, attribution: "Labels © Esri" }
       );
+      const [generatingPdf, setGeneratingPdf] = useState(false);
       const topographic = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
         maxZoom: 17,
         attribution: "Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)"
@@ -415,6 +416,88 @@ export function LeafletDigitalTwin() {
     </div>
   );
 })()}
+                <button
+  type="button"
+  disabled={generatingPdf}
+  onClick={async () => {
+    setGeneratingPdf(true);
+    try {
+      const prompt = `Generate a formal, bankable Pre-Feasibility Dossier in English for the infrastructure project "${selectedProject.name}" (Category: ${selectedProject.category}, Status: ${selectedProject.status}, CAPEX: ${fin.capex}, Est. IRR: ${fin.irr}, Structure: ${fin.fundingModel}). Include 4 concise executive sections: 1. Executive Summary & Strategic Rationale, 2. Engineering & Technical Scope, 3. Financial & PPP Architecture, 4. ESG & Risk Mitigation.`;
+      const res = await fetch("/api/copilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: prompt, module: "Investor Desk & Master Plan" }),
+      });
+      const data = await res.json();
+      const reportText = (data.reply || data.text || "Report generated.").replace(/\*\*/g, "");
+      const docId = `AFGI-2040-${Math.floor(100000 + Math.random() * 900000)}`;
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.write(`
+          <html>
+            <head>
+              <title>${selectedProject.name} — Bankable Dossier (${docId})</title>
+              <style>
+                body { font-family: Arial, sans-serif; color: #111; padding: 40px; line-height: 1.65; max-width: 820px; margin: auto; }
+                .header { border-bottom: 3px solid #071a12; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+                .brand { font-size: 20px; font-weight: bold; color: #071a12; }
+                .sub { font-size: 12px; color: #555; }
+                .meta { background: #f5f6f4; border-left: 4px solid #d4af37; padding: 14px; margin-bottom: 24px; font-size: 13px; }
+                .content { white-space: pre-wrap; font-size: 14px; }
+                .footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #ccc; font-size: 11px; color: #666; }
+              </style>
+            </head>
+            <body>
+              <div class="header">
+                <div>
+                  <div class="brand">AFGI GLOBAL — VISION 2040</div>
+                  <div class="sub">Autonomous Infrastructure & Bankability Dossier · Munich, Germany</div>
+                </div>
+                <div style="text-align:right; font-size:12px;">
+                  <b>Doc ID:</b> ${docId}<br/>
+                  <b>Date:</b> ${new Date().toISOString().split("T")[0]}
+                </div>
+              </div>
+              <h1 style="font-size:22px; color:#071a12; margin-bottom:12px;">${selectedProject.name}</h1>
+              <div class="meta">
+                <b>Sector:</b> ${selectedProject.category.toUpperCase()} &nbsp;|&nbsp;
+                <b>CAPEX:</b> ${fin.capex} &nbsp;|&nbsp;
+                <b>Est. IRR:</b> ${fin.irr} &nbsp;|&nbsp;
+                <b>Funding Secured:</b> ${fin.securedPercent}%<br/>
+                <b>Structure:</b> ${fin.fundingModel} &nbsp;|&nbsp;
+                <b>Horizon:</b> ${fin.timeline}
+              </div>
+              <div class="content">${reportText}</div>
+              <div class="footer">
+                Generated via AFGI Global Autonomous Intelligence (afgiglobal.org) · Coordinated from Munich, Germany. Illustrative pre-feasibility concept subject to independent engineering & regulatory approvals.
+              </div>
+              <script>window.onload = () => { window.print(); };</script>
+            </body>
+          </html>
+        `);
+        win.document.close();
+      }
+    } catch {
+      alert("Error generating AI dossier. Please try again.");
+    } finally {
+      setGeneratingPdf(false);
+    }
+  }}
+  style={{
+    marginTop: 10,
+    width: "100%",
+    padding: "9px 12px",
+    borderRadius: 8,
+    border: "none",
+    background: "#d4af37",
+    color: "#05140e",
+    fontWeight: 700,
+    fontSize: 12,
+    cursor: "pointer",
+  }}
+>
+  {generatingPdf ? "Generating AI Bankable Dossier..." : "📄 Generate Bankable PDF Dossier (AI)"}
+</button>
                 <p className="twin-profile-note">{copy.mapDisclaimer}</p>
               </article>
             ) : (
