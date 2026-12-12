@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker as LeafletMarker, Polyline as LeafletPolyline } from "leaflet";
 import { useLanguage } from "@/components/language-provider";
-import { afghanProvinceProfiles, provinceName, provinceProfileCopy, verifiedProvinceFacts, type AfghanProvinceProfile, type ProvinceMetric } from "@/lib/afghan-provinces";
+import { getProjectFinancials, provinceName, provinceProfileCopy, verifiedProvinceFacts, type AfghanProvinceProfile, type ProvinceMetric } from "@/lib/afghan-provinces";
 import { digitalTwinCopy } from "@/lib/digital-twin-copy";
 import { digitalTwinUiCopy, sovereignCopy, suiteLabels, twinLines, twinProjects, type TwinCategory, type TwinProject } from "@/lib/sovereign-suite";
 
@@ -395,6 +395,26 @@ export function LeafletDigitalTwin() {
                   <div><dt>{suite.multiplier}</dt><dd>{selectedProject.multiplier}</dd></div>
                   <div><dt>{suite.status}</dt><dd>{selectedProject.status}</dd></div>
                 </dl>
+                {(() => {
+              const fin = getProjectFinancials(selectedProject.category, selectedProject.status);
+  return (
+    <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: "rgba(212, 175, 55, 0.08)", border: "1px solid rgba(212, 175, 55, 0.35)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#d4af37", fontWeight: 700, marginBottom: 6 }}>
+        <span>INVESTMENT & CAPEX DESK</span>
+        <span>{fin.securedPercent}% SECURED</span>
+      </div>
+      <div style={{ width: "100%", height: 6, background: "rgba(255,255,255,0.12)", borderRadius: 99, overflow: "hidden", marginBottom: 10 }}>
+        <div style={{ width: `${fin.securedPercent}%`, height: "100%", background: "#d4af37" }} />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12 }}>
+        <div><b>CAPEX:</b> {fin.capex}</div>
+        <div><b>Est. IRR:</b> {fin.irr}</div>
+        <div style={{ gridColumn: "1 / -1" }}><b>Structure:</b> {fin.fundingModel}</div>
+        <div style={{ gridColumn: "1 / -1" }}><b>Horizon:</b> {fin.timeline}</div>
+      </div>
+    </div>
+  );
+})()}
                 <p className="twin-profile-note">{copy.mapDisclaimer}</p>
               </article>
             ) : (
