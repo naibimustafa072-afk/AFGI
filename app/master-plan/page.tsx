@@ -168,10 +168,10 @@ export default function MasterPlanPage() {
 <div style={{ fontSize: 11, fontFamily: "monospace", color: "#22d3ee" }}>{curPhase.time}
 <h3 style={{ fontSize: 18, fontWeight: 700, margin: "4px 0 8px" }}>{curPhase.name}
 {curPhase.desc}
-<div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-{curPhase.kpis.map((k) => <span key={k} style={{ padding: "4px 10px", borderRadius: 6, background: "rgba(16,185,129,0.15)", fontSize: 12, color: "#6ee7b7" }}>✓ {k})}
+<div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 
+{curPhase.kpis.map((k) => <span key={k} style={{ padding: "4px 10px", borderRadius: 6, background: "rgba(16,185,129,0.15)", fontSize: 12, color: "#6ee7b7" }}>{k}</span>)}</div>
 
-<div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
+<div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 </div>
 <span style={{ color: "#94a3b8" }}>Target Architecture Readiness
 <span style={{ color: "#38bdf8", fontWeight: 700 }}>{readyPct}%
 
