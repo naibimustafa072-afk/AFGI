@@ -120,7 +120,7 @@ function CopilotBox() {
 })}
                 </div>
               ))}
-              {loading && <div style={{ color: "#e2c275" }}>⚡ Gemini 3 analyzing...</div>}
+              {loading && <div style={{ color: "#94a3b8" }}>Global AI analyzing...</div>}
             </div>
             <div style={{ display: "flex", gap: 8, padding: 12, background: "#071a14" }}>
               <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Ask or command in English, فارسی, پشتو..." style={{ flex: 1, padding: 10, background: "#0c2920", color: "#fff", border: "1px solid #ffffff33", borderRadius: 8 }} />
