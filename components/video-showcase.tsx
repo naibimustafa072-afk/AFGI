@@ -39,7 +39,7 @@ export default function VideoShowcase() {
   const { t } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const embedUrl = getEmbedUrl(process.env.NEXT_PUBLIC_AFGI_VISION_VIDEO_URL);
+ const embedUrl = getEmbedUrl("https://youtube.com"/watch?v=A79MB97EPYg);
 
   useEffect(() => {
     const dialog = dialogRef.current;
