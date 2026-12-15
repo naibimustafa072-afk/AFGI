@@ -47,5 +47,5 @@ jobs:
                       prompt = f'Summarize this new record in table {t} for AFGIGlobal Founder in Persian (brief & security checked): {json.dumps(item, ensure_ascii=False)}'
                       summary = ai.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt).text
                       msg = f'🔔 **گزارش خودکار ابری AFGI**\n📂 **بخش:** \`{t}\`\n\n{summary}'
-                      requests.post(f'https://telegram.org{tg_token}/sendMessage', json={'chat_id': cmd_id, 'text': msg, 'parse_mode': 'Markdown'})
+                      requests.post(f'https://api.telegram.org/bot{tg_token}/sendMessage', json={'chat_id': cmd_id, 'text': msg, 'parse_mode': 'Markdown'})
           "
