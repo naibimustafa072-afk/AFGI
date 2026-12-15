@@ -1,0 +1,51 @@
+name: AFGI Jarvis 24/7 Cloud Watchdog
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests google-genai
+
+      - name: Run Jarvis Cloud Check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          COMMANDER_TELEGRAM_ID: ${{ secrets.COMMANDER_TELEGRAM_ID }}
+        run: |
+          python -c "
+          import os, json, requests
+          from datetime import datetime, timedelta, timezone
+          from google import genai
+
+          ai = genai.Client(api_key=os.environ['GEMINI_API_KEY'])
+          url = os.environ['SUPABASE_URL']
+          key = os.environ['SUPABASE_SERVICE_KEY']
+          tg_token = os.environ['TELEGRAM_BOT_TOKEN']
+          cmd_id = os.environ['COMMANDER_TELEGRAM_ID']
+          headers = {'apikey': key, 'Authorization': f'Bearer {key}'}
+
+          since = (datetime.now(timezone.utc) - timedelta(minutes=35)).isoformat()
+          tables = ['engineer_profiles', 'charter_signatures', 'collaboration_inquiries', 'projects']
+          
+          for t in tables:
+              res = requests.get(f'{url}/rest/v1/{t}?created_at=gte.{since}', headers=headers)
+              if res.status_code == 200 and res.json():
+                  for item in res.json():
+                      prompt = f'Summarize this new record in table {t} for AFGIGlobal Founder in Persian (brief & security checked): {json.dumps(item, ensure_ascii=False)}'
+                      summary = ai.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt).text
+                      msg = f'🔔 **گزارش خودکار ابری AFGI**\n📂 **بخش:** \`{t}\`\n\n{summary}'
+                      requests.post(f'https://telegram.org{tg_token}/sendMessage', json={'chat_id': cmd_id, 'text': msg, 'parse_mode': 'Markdown'})
+          "
