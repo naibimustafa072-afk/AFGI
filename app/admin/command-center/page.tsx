@@ -18,6 +18,8 @@ export default function CommandCenterPage() {
   const [password, setPassword] = useState("");
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
 
   const getSupabase = () => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -36,13 +38,43 @@ export default function CommandCenterPage() {
 
   const fetchQueue = async () => {
     setLoading(true);
+    setStatusMsg("");
     const supabase = getSupabase();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("ai_approval_queue")
       .select("*")
       .order("created_at", { ascending: false });
-    if (data) setItems(data);
+    if (error) {
+      setStatusMsg("خطای دیتابیس: " + error.message);
+    } else if (data) {
+      setItems(data);
+    }
     setLoading(false);
+  };
+
+  const triggerAiNow = async () => {
+    setGenerating(true);
+    setStatusMsg("در حال اتصال به هوش مصنوعی و تولید گزارش جدید...");
+    try {
+      const res = await fetch("/api/jarvis-worker", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer afgi-autonomous-key",
+          "Content-Type": "application/json",
+        },
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        setStatusMsg("پیام سرور: " + (result.error || res.statusText));
+      } else {
+        setStatusMsg("گزارش جدید با موفقیت توسط " + result.agent + " تولید شد!");
+        await fetchQueue();
+      }
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "خطای ارتباط با سرور";
+      setStatusMsg("خطا: " + msg);
+    }
+    setGenerating(false);
   };
 
   const handleDecision = async (id: string, decision: "approved" | "rejected") => {
@@ -79,17 +111,32 @@ export default function CommandCenterPage() {
   return (
     <div style={{ minHeight: "100vh", background: "#050a14", color: "#f8fafc", padding: 24, fontFamily: "sans-serif" }}>
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, borderBottom: "1px solid #1e293b", paddingBottom: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 24, borderBottom: "1px solid #1e293b", paddingBottom: 16 }}>
           <h1 style={{ color: "#38bdf8", margin: 0 }}>AFGI Autonomous AI Approval Queue</h1>
-          <button onClick={fetchQueue} style={{ padding: "8px 16px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}>
-            بروزرسانی لیست
-          </button>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button
+              onClick={triggerAiNow}
+              disabled={generating}
+              style={{ padding: "10px 18px", background: "#0284c7", color: "#fff", border: "none", borderRadius: 8, fontWeight: "bold", cursor: "pointer" }}
+            >
+              {generating ? "در حال تولید..." : "+ اجرای فوری هوش مصنوعی"}
+            </button>
+            <button onClick={fetchQueue} style={{ padding: "10px 16px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}>
+              بروزرسانی لیست
+            </button>
+          </div>
         </div>
+
+        {statusMsg && (
+          <div style={{ background: "#0f172a", border: "1px solid #38bdf8", color: "#38bdf8", padding: 14, borderRadius: 8, marginBottom: 20 }}>
+            {statusMsg}
+          </div>
+        )}
 
         {loading && <p style={{ color: "#38bdf8" }}>در حال دریافت گزارش‌های هوش مصنوعی...</p>}
 
         {items.length === 0 && !loading && (
-          <p style={{ color: "#94a3b8" }}>هنوز گزارشی در صف انتظار ثبت نشده است.</p>
+          <p style={{ color: "#94a3b8" }}>هنوز گزارشی در صف انتظار ثبت نشده است. روی دکمه آبی «+ اجرای فوری هوش مصنوعی» در بالا کلیک کنید.</p>
         )}
 
         {items.map((item) => (
