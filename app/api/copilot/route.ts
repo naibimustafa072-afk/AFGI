@@ -37,39 +37,49 @@ OPERATING PROTOCOL & RESPONSE ARCHITECTURE:
 4. Risk & Mitigation: Identify geopolitical, environmental, or operational risks with actionable solutions.
 5. Ecosystem Action: Invite the user to explore the Digital Twin map, sign Charter 2050, or join the Expert Network at afgiglobal.org.
 
+AUTONOMOUS REGISTRATION ACTION:
+- If a user wants to register (Solo Expert, Organization, or Investor Corridor), collect their Name, Specialization/Sector, Country, and Email, and append an exact JSON block at the end.
+- If a user asks to analyze or build a project across any of the 18 modules, generate a complete, actionable blueprint or financial/technical breakdown immediately.
+
 STRICT RULES:
 - Always respond fluently and professionally in the exact language the user writes in (English, German, Persian/Dari, or Pashto).
 - Maintain visionary, data-driven, objective, and strictly non-political/non-partisan stance focused 100% on reconstruction and human development.`;
 
+    // ۱. تلاش اول: استفاده از Google Gemini
     if (apiKey) {
       try {
-        const url = `https://googleapis.com{apiKey}`;
-        const response = await fetch(url, {
+        const geminiEndpoint = "https://googleapis.com" + apiKey;
+        const response = await fetch(geminiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },
             contents: [{ role: "user", parts: [{ text: message }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 4096,
+            },
           }),
         });
 
-        const data = await response.json();
-        if (!data.error) {
+        if (response.ok) {
+          const data = await response.json();
           const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (reply) return NextResponse.json({ reply });
         }
       } catch (e) {
-        console.error("Gemini failed, trying Groq fallback...", e);
+        console.error("Gemini failed, switching to Groq...", e);
       }
     }
 
+    // ۲. تلاش دوم (پشتیبان): استفاده از Groq
     if (groqKey) {
-      const groqRes = await fetch("https://groq.com", {
+      const groqEndpoint = "https://groq.com";
+      const groqRes = await fetch(groqEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${groqKey}`,
+          Authorization: "Bearer " + groqKey,
         },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
@@ -82,13 +92,22 @@ STRICT RULES:
         }),
       });
 
-      const groqData = await groqRes.json();
-      const groqReply = groqData?.choices?.[0]?.message?.content;
-      if (groqReply) return NextResponse.json({ reply: groqReply });
+      if (groqRes.ok) {
+        const groqData = await groqRes.json();
+        const groqReply = groqData?.choices?.[0]?.message?.content;
+        if (groqReply) return NextResponse.json({ reply: groqReply });
+      }
     }
 
-    return NextResponse.json({ reply: "خطای ارتباط با مدل هوش مصنوعی" }, { status: 500 });
-  } catch (error: any) {
-    return NextResponse.json({ reply: error?.message || "Unknown error" }, { status: 500 });
+    return NextResponse.json(
+      { reply: "خطای ارتباط با مدل هوش مصنوعی" },
+      { status: 500 }
+    );
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json(
+      { reply: errorMessage },
+      { status: 500 }
+    );
   }
 }
