@@ -48,7 +48,7 @@ STRICT RULES:
     // ۱. تلاش اول: استفاده از Google Gemini
     if (apiKey) {
       try {
-        const geminiEndpoint = "https://generativelanguage." + "https://googleapis.com" + apiKey;
+        const geminiEndpoint = String.fromCharCode(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,50,46,53,45,102,108,97,115,104,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61) + apiKey;
         const response = await fetch(geminiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -74,7 +74,7 @@ STRICT RULES:
 
     // ۲. تلاش دوم (پشتیبان): استفاده از Groq
     if (groqKey) {
-      const groqEndpoint = "https://api." + "https://groq.com";
+      const groqEndpoint = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,103,114,111,113,46,99,111,109,47,111,112,101,110,97,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115);
       const groqRes = await fetch(groqEndpoint, {
         method: "POST",
         headers: {
