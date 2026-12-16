@@ -84,18 +84,11 @@ export function SiteFooter() {
           <Link href="/academy">{t("nav_academy")}</Link>
           <Link href="/observatory">{t("nav_observatory")}</Link>
           <Link href="/press">{t("nav_press")}</Link>
-          </div>
-      </div>
-      <div className="container footer-bottom" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px", paddingTop: "16px", borderTop: "1px solid rgba(255,255,255,0.12)" }}>
-        <p>{t("footer_disclaimer")}</p>
-        <div style={{ display: "flex", gap: "20px", fontWeight: 600 }}>
-          <Link href="/impressum" style={{ color: "#d4af37", textDecoration: "underline" }}>
-            Impressum
-          </Link>
-          <Link href="/privacy" style={{ color: "#d4af37", textDecoration: "underline" }}>
-            Privacy / Datenschutz
-          </Link>
+          <Link href="/admin">{t("admin_title")}</Link>
         </div>
+      </div>
+      <div className="container footer-bottom">
+        <p>{t("footer_disclaimer")}</p>
         <p>© {new Date().getFullYear()} AFGI</p>
       </div>
     </footer>

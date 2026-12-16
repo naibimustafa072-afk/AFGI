@@ -424,7 +424,7 @@ export default function Afghanistan2040Visual() {
           <span>{playing ? labels.pause : labels.play}</span>
         </button>
       </div>
-      <span className="hero-vision-caption" dir="ltr">INTERNATIONAL INFRASTRUCTURE & DEVELOPMENT HORIZON · ILLUSTRATIVE VISION, NOT A LIVE FORECAST</span>
+      <span className="hero-vision-caption" dir="ltr">WORLD #1 CIVILIZATION · ILLUSTRATIVE VISION, NOT A LIVE FORECAST</span>
     </div>
   );
 }

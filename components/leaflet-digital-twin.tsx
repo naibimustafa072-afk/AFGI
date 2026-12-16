@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker as LeafletMarker, Polyline as LeafletPolyline } from "leaflet";
 import { useLanguage } from "@/components/language-provider";
-import { getProjectFinancials, provinceName, provinceProfileCopy, verifiedProvinceFacts, type AfghanProvinceProfile, type ProvinceMetric } from "@/lib/afghan-provinces";
+import { afghanProvinceProfiles, provinceName, provinceProfileCopy, verifiedProvinceFacts, type AfghanProvinceProfile, type ProvinceMetric } from "@/lib/afghan-provinces";
 import { digitalTwinCopy } from "@/lib/digital-twin-copy";
 import { digitalTwinUiCopy, sovereignCopy, suiteLabels, twinLines, twinProjects, type TwinCategory, type TwinProject } from "@/lib/sovereign-suite";
 
@@ -64,8 +64,7 @@ export function LeafletDigitalTwin() {
   const [selectedProject, setSelectedProject] = useState<TwinProject | null>(null);
   const [center, setCenter] = useState<[number, number]>([33.9391, 67.7100]);
   const [zoom, setZoom] = useState(6);
-  const [generatingPdf, setGeneratingPdf] = useState(false);
-  const [telemetry, setTelemetry] = useState<{ temp: number; wind: number; solar: number; precip: number } | null>(null);
+
   useEffect(() => {
     let active = true;
     let map: LeafletMap | null = null;
@@ -91,7 +90,6 @@ export function LeafletDigitalTwin() {
         "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
         { maxZoom: 18, attribution: "Labels © Esri" }
       );
-      const [generatingPdf, setGeneratingPdf] = useState(false);
       const topographic = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
         maxZoom: 17,
         attribution: "Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)"
@@ -109,7 +107,7 @@ export function LeafletDigitalTwin() {
       placeLabels.addTo(map);
 
       corridorsRef.current = twinLines.map(({ category, coordinates }) => {
-        const line = L.polyline(coordinates.map(([lng, lat]) => [lat, lng]), {
+        const line = L.polyline(coordinates.map(([lng, lat]): [number, number] => [lat, lng]), {
           color: colors[category],
           weight: category === "rail" ? 4 : 3,
           opacity: 0.88,
@@ -168,7 +166,8 @@ export function LeafletDigitalTwin() {
         setCenter([currentCenter.lat, currentCenter.lng]);
         setZoom(map!.getZoom());
       };
-      map.on("moveend zoomend", updateTelemetry);
+      map.on("moveend", updateTelemetry);
+      map.on("zoomend", updateTelemetry);
       mapRef.current = map;
       setMapReady(true);
       updateTelemetry();
@@ -187,31 +186,8 @@ export function LeafletDigitalTwin() {
       mapRef.current = null;
     };
   }, []);
-useEffect(() => {
-  const lat = selectedProject?.lat ?? (selectedProvince ? provinceCenters[selectedProvince]?.[0] : null);
-  const lng = selectedProject?.lng ?? (selectedProvince ? provinceCenters[selectedProvince]?.[1] : null);
-  if (!lat || !lng) {
-    setTelemetry(null);
-    return;
-  }
- const base = ["https:/", "api.open-meteo.com", "v1", "forecast"].join("/");
-const apiUrl = `${base}?latitude=${lat}&longitude=${lng}&current=temperature_2m,wind_speed_10m,shortwave_radiation,precipitation`;
-  fetch(apiUrl)
-    .then((r) => r.json())
-    .then((d) => {
-      if (d?.current) {
-        setTelemetry({
-          temp: d.current.temperature_2m,
-          wind: d.current.wind_speed_10m,
-          solar: d.current.shortwave_radiation,
-          precip: d.current.precipitation,
-        });
-      }
-    })
-    .catch(() => setTelemetry(null));
-}, [selectedProject, selectedProvince]);
+
   useEffect(() => {
-    
     provinceMarkersRef.current.forEach(({ profile, marker }) => {
       const name = provinceName(profile, locale);
       marker.options.title = name;
@@ -420,124 +396,7 @@ const apiUrl = `${base}?latitude=${lat}&longitude=${lng}&current=temperature_2m,
                   <div><dt>{suite.multiplier}</dt><dd>{selectedProject.multiplier}</dd></div>
                   <div><dt>{suite.status}</dt><dd>{selectedProject.status}</dd></div>
                 </dl>
-                {(() => {
-              const fin = getProjectFinancials(selectedProject.category, selectedProject.status);
-  return (<>
-    <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: "rgba(212, 175, 55, 0.08)", border: "1px solid rgba(212, 175, 55, 0.35)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#d4af37", fontWeight: 700, marginBottom: 6 }}> 
-        <span>INVESTMENT & CAPEX DESK</span>
-        <>
-{telemetry ? (
-  <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.35)", fontSize: 12 }}>
-    <div style={{ color: "#34d399", fontWeight: 700, marginBottom: 6 }}>
-      🛰️ LIVE SATELLITE & CLIMATE TELEMETRY
-    </div>
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-      <div><b>Temp:</b> {telemetry.temp} °C</div>
-      <div><b>Wind:</b> {telemetry.wind} km/h</div>
-      <div><b>Solar Flux:</b> {telemetry.solar} W/m²</div>
-      <div><b>Precip:</b> {telemetry.precip} mm</div>
-    </div>
-  </div>
-) : null}
-        <span>{fin.securedPercent}% SECURED</span>
-      </div>
-      <div style={{ width: "100%", height: 6, background: "rgba(255,255,255,0.12)", borderRadius: 99, overflow: "hidden", marginBottom: 10 }}>
-        <div style={{ width: `${fin.securedPercent}%`, height: "100%", background: "#d4af37" }} />
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12 }}>
-        <div><b>CAPEX:</b> {fin.capex}</div>
-        <div><b>Est. IRR:</b> {fin.irr}</div>
-        <div style={{ gridColumn: "1 / -1" }}><b>Structure:</b> {fin.fundingModel}</div>
-        <div style={{ gridColumn: "1 / -1" }}><b>Horizon:</b> {fin.timeline}</div>
-      </div>
-    </div>
-  );
-})()}
-                <button
-  type="button"
-  disabled={generatingPdf}
-  onClick={async () => {
-    setGeneratingPdf(true);
-    try {
-      const prompt = `Generate a formal, bankable Pre-Feasibility Dossier in English for the infrastructure project "${selectedProject.name}" (Category: ${selectedProject.category}, Status: ${selectedProject.status}, CAPEX: ${fin.capex}, Est. IRR: ${fin.irr}, Structure: ${fin.fundingModel}). Include 4 concise executive sections: 1. Executive Summary & Strategic Rationale, 2. Engineering & Technical Scope, 3. Financial & PPP Architecture, 4. ESG & Risk Mitigation.`;
-      const res = await fetch("/api/copilot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: prompt, module: "Investor Desk & Master Plan" }),
-      });
-      const data = await res.json();
-      const reportText = (data.reply || data.text || "Report generated.").replace(/\*\*/g, "");
-      const docId = `AFGI-2040-${Math.floor(100000 + Math.random() * 900000)}`;
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.write(`
-          <html>
-            <head>
-              <title>${selectedProject.name} — Bankable Dossier (${docId})</title>
-              <style>
-                body { font-family: Arial, sans-serif; color: #111; padding: 40px; line-height: 1.65; max-width: 820px; margin: auto; }
-                .header { border-bottom: 3px solid #071a12; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
-                .brand { font-size: 20px; font-weight: bold; color: #071a12; }
-                .sub { font-size: 12px; color: #555; }
-                .meta { background: #f5f6f4; border-left: 4px solid #d4af37; padding: 14px; margin-bottom: 24px; font-size: 13px; }
-                .content { white-space: pre-wrap; font-size: 14px; }
-                .footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #ccc; font-size: 11px; color: #666; }
-              </style>
-            </head>
-            <body>
-              <div class="header">
-                <div>
-                  <div class="brand">AFGI GLOBAL — VISION 2040</div>
-                  <div class="sub">Autonomous Infrastructure & Bankability Dossier · Munich, Germany</div>
-                </div>
-                <div style="text-align:right; font-size:12px;">
-                  <b>Doc ID:</b> ${docId}<br/>
-                  <b>Date:</b> ${new Date().toISOString().split("T")[0]}
-                </div>
-              </div>
-              <h1 style="font-size:22px; color:#071a12; margin-bottom:12px;">${selectedProject.name}</h1>
-              <div class="meta">
-                <b>Sector:</b> ${selectedProject.category.toUpperCase(</>)} &nbsp;|&nbsp;
-                <b>CAPEX:</b> ${fin.capex} &nbsp;|&nbsp;
-                <b>Est. IRR:</b> ${fin.irr} &nbsp;|&nbsp;
-                <b>Funding Secured:</b> ${fin.securedPercent}%<br/>
-                <b>Structure:</b> ${fin.fundingModel} &nbsp;|&nbsp;
-                <b>Horizon:</b> ${fin.timeline}
-              </div>
-              <div class="content">${reportText}</div>
-              <div class="footer">
-                Generated via AFGI Global Autonomous Intelligence (afgiglobal.org) · Coordinated from Munich, Germany. Illustrative pre-feasibility concept subject to independent engineering & regulatory approvals.
-              </div>
-              <script>window.onload = () => { window.print(); };</script>
-            </body>
-          </html>
-        `);
-        win.document.close();
-      }
-    } catch {
-      alert("Error generating AI dossier. Please try again.");
-    } finally {
-      setGeneratingPdf(false);
-    }
-  }}
-  style={{
-    marginTop: 10,
-    width: "100%",
-    padding: "9px 12px",
-    borderRadius: 8,
-    border: "none",
-    background: "#d4af37",
-    color: "#05140e",
-    fontWeight: 700,
-    fontSize: 12,
-    cursor: "pointer",
-  }}
->
-  {generatingPdf ? "Generating AI Bankable Dossier..." : "📄 Generate Bankable PDF Dossier (AI)"}
-</button>
                 <p className="twin-profile-note">{copy.mapDisclaimer}</p>
-      </>
               </article>
             ) : (
               <p className="twin-hint">{copy.noSelection}</p>

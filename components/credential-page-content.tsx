@@ -2,105 +2,60 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import type { CertificateCredentialItem } from "@/lib/platform-types";
-import { siteData } from "@/lib/site-data";
+import type { ContributorCredentialVerification } from "@/lib/database.types";
+import { suiteLabels } from "@/lib/sovereign-suite";
 
-export function CredentialPageContent({ credential }: { credential?: CertificateCredentialItem }) {
+export default function CredentialPageContent({ credential }: { credential: ContributorCredentialVerification }) {
   const { locale, t } = useLanguage();
+  const copy = suiteLabels[locale];
   const [copied, setCopied] = useState(false);
   const [linkedInUrl, setLinkedInUrl] = useState("#");
-  const [cryptoHash, setCryptoHash] = useState<string>("");
+  const credentialName = credential.kind === "contributor" ? t("verified_contributor") : copy.credentials;
+  const issueDate = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(credential.issued_at));
 
   useEffect(() => {
-    const url = new URL("https://linkedin.com");
+    const url = new URL("https://www.linkedin.com/profile/add");
     url.searchParams.set("startTask", "CERTIFICATION_NAME");
-    url.searchParams.set("name", credential?.title || "AFGI Verified Specialist");
+    url.searchParams.set("name", credential.blueprint_title || credentialName);
     url.searchParams.set("organizationName", "AFGI");
-    url.searchParams.set("issueYear", String(new Date(credential?.issued_at || Date.now()).getFullYear()));
-    url.searchParams.set("issueMonth", String(new Date(credential?.issued_at || Date.now()).getMonth() + 1));
-    url.searchParams.set("certId", credential?.credential_id || "");
-    url.searchParams.set("certUrl", credential?.verification_url || "");
+    url.searchParams.set("issueYear", String(new Date(credential.issued_at).getUTCFullYear()));
+    url.searchParams.set("issueMonth", String(new Date(credential.issued_at).getUTCMonth() + 1));
+    url.searchParams.set("certUrl", window.location.href);
+    url.searchParams.set("certId", credential.verification_hash);
     setLinkedInUrl(url.toString());
-
-    async function computeSignature() {
-      if (!credential?.credential_id) return;
-      const raw = `AFGI-2040|${credential.credential_id}|${credential.holder_name}|${credential.issued_at}`;
-      const encoder = new TextEncoder();
-      const data = encoder.encode(raw);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-      setCryptoHash(hex.toUpperCase());
-    }
-    computeSignature();
-  }, [credential]);
+  }, [credential, credentialName]);
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(credential?.verification_url || "");
+      await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
     } catch (error) {
-      console.error("Could not copy the credential verification link.", error);
+      console.error("Could not copy the credential verification link:", error);
       setCopied(false);
     }
   }
 
-  const qrUrl = credential?.verification_url
-    ? `https://qrserver.com{encodeURIComponent(credential.verification_url)}`
-    : "";
-
   return (
-    <section className="section top-section">
-      <div className="container narrow-shell credential-shell">
-        <article className="glass-card credential-card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
-            <div>
-              <p className="app-kicker">{t("verifyCredential")}</p>
-              <h1>{credential?.credential_id}</h1>
-              <p className="credential-holder">{credential?.holder_name}</p>
-              <p className="credential-role">{credential?.holder_role}</p>
-              <p className="credential-meta">
-                {t("issuedOn")}: {credential?.issued_at}
-              </p>
-            </div>
-            {qrUrl ? (
-              <div style={{ background: "#ffffff", padding: 8, borderRadius: 10, textAlign: "center" }}>
-                <img src={qrUrl} alt="Verification QR" width={104} height={104} style={{ display: "block" }} />
-                <span style={{ fontSize: 10, color: "#05140e", fontWeight: 700, display: "block", marginTop: 4 }}>
-                  SCAN TO VERIFY
-                </span>
-              </div>
-            ) : null}
+    <section className="app-section app-page">
+      <div className="app-shell credential-shell">
+        <p className="app-kicker">{copy.verifyCredential}</p>
+        <article className="credential-card">
+          <div className="credential-seal" aria-hidden="true">AFGI</div>
+          <p className="profile-badge"><span aria-hidden="true">✓</span>{t("verified_contributor")}</p>
+          <h1 className="app-title">{credential.display_name}</h1>
+          <p className="credential-name">{credential.blueprint_title || credentialName}</p>
+          <dl>
+            <div><dt>{copy.issued}</dt><dd><time dateTime={credential.issued_at}>{issueDate}</time></dd></div>
+            <div><dt>{copy.verifyCredential}</dt><dd>{copy.statusActive}</dd></div>
+            <div className="credential-hash-row"><dt>{copy.credentialHash}</dt><dd><code>{credential.verification_hash}</code></dd></div>
+          </dl>
+          <div className="app-actions">
+            <a className="app-button" href={linkedInUrl} rel="noreferrer" target="_blank">{copy.addLinkedIn} ↗</a>
+            <button className="app-button secondary" onClick={() => void copyLink()} type="button">{copied ? t("copied") : copy.copyVerificationLink}</button>
           </div>
-
-          <div className="credential-status-strip">
-            <span className="status-pill verified">{t("credentialVerified")}</span>
-            <span>{credential?.title || siteData.title}</span>
-          </div>
-
-          {cryptoHash ? (
-            <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "rgba(212, 175, 55, 0.08)", border: "1px solid rgba(212, 175, 55, 0.3)", fontSize: 12 }}>
-              <div style={{ color: "#d4af37", fontWeight: 700, marginBottom: 4 }}>
-                SHA-256 CRYPTOGRAPHIC VERIFICATION SIGNATURE
-              </div>
-              <code style={{ wordBreak: "break-all", fontSize: 11, opacity: 0.9 }}>{cryptoHash}</code>
-            </div>
-          ) : null}
-
-          <div className="hero-actions" style={{ marginTop: 18 }}>
-            <a className="btn btn-primary" href={linkedInUrl} target="_blank" rel="noreferrer">
-              {t("addToLinkedIn")}
-            </a>
-            <button className="btn btn-secondary" type="button" onClick={copyLink}>
-              {copied ? t("copied") : t("copyVerificationLink")}
-            </button>
-            <button className="btn btn-secondary" type="button" onClick={() => window.print()}>
-              Print / Save Official PDF
-            </button>
-          </div>
-          {credential?.note ? <p className="credential-note">{credential.note}</p> : null}
-          {!credential ? <p className="small-note">{t("credentialPublicNote")}</p> : null}
+          {credential.kind === "contributor" && <a className="inline-link" href={`/member/${credential.subject_user_id}`}>{t("verified_contributor")} ↗</a>}
         </article>
+        <p className="small-note">{copy.verifyCredential}: this page only lists credentials issued by AFGI and currently visible in the public verification register. A revoked or unlisted credential is not valid.</p>
       </div>
     </section>
   );

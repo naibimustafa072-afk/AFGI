@@ -224,6 +224,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <section className="projects-section section" id="projects">
         <div className="container projects-layout">
           <div className="projects-copy">
             <p className="section-kicker light">{t("projects_kicker")}</p>

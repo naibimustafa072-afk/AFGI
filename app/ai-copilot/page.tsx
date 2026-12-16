@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const LeafletDigitalTwin = dynamic(
-  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
+  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin),
   { ssr: false }
 );
 
@@ -93,34 +93,16 @@ function CopilotBox() {
 
             <button onClick={() => send(`Step-by-step modern construction method & machinery for ${selectedMod} in ${province}`)} style={{ width: "100%", padding: 10, background: "#ffffff11", color: "#fff", border: "1px solid #c5a05955", borderRadius: 8, marginBottom: 8, cursor: "pointer", textAlign: "left" }}>🏗️ Construction Methodology</button>
             <button onClick={() => send(`Register me as an Engineer / Partner in AFGI and issue my AFGI-ID`)} style={{ width: "100%", padding: 10, background: "#ffffff11", color: "#fff", border: "1px solid #c5a05955", borderRadius: 8, cursor: "pointer", textAlign: "left" }}>🪪 Register Engineer / Partner</button>
-       {msgs.map((m, i) => {
-  const isRTL = /[\u0600-\u06FF]/.test(m.text);
-  const cleanText = m.text.replace(/\*\*/g, "");
-  return (
-    <div
-      key={i}
-      dir={isRTL ? "rtl" : "ltr"}
-      style={{
-        alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-        textAlign: isRTL ? "right" : "left",
-        background: m.role === "user" ? "#d4af37" : "#071a12",
-        color: m.role === "user" ? "#05140e" : "#ffffff",
-        border: m.role === "user" ? "none" : "1px solid rgba(212, 175, 55, 0.3)",
-       
-        borderRadius: 12,
-        maxWidth: "85%",
-        lineHeight: 1.85,
-        whiteSpace: "pre-wrap",
-        fontFamily: "inherit"
-      }}
-    >
-      {cleanText}
-    </div>
-  );
-})}
+          </div>
+
+          <div style={{ background: "#0c2920", borderRadius: 14, border: "1px solid #c5a05944", display: "flex", flexDirection: "column", height: 500 }}>
+            <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+              {msgs.map((m, i) => (
+                <div key={i} style={{ alignSelf: m.role === "user" ? "flex-end" : "flex-start", background: m.role === "user" ? "#c5a059" : "#071a14", color: m.role === "user" ? "#071a14" : "#fff", padding: "12px 16px", borderRadius: 12, maxWidth: "85%", whiteSpace: "pre-wrap", fontSize: 14 }}>
+                  {m.text}
                 </div>
               ))}
-              {loading && <div style={{ color: "#94a3b8" }}>Global AI analyzing...</div>}
+              {loading && <div style={{ color: "#e2c275" }}>⚡ Gemini 3 analyzing...</div>}
             </div>
             <div style={{ display: "flex", gap: 8, padding: 12, background: "#071a14" }}>
               <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Ask or command in English, فارسی, پشتو..." style={{ flex: 1, padding: 10, background: "#0c2920", color: "#fff", border: "1px solid #ffffff33", borderRadius: 8 }} />
