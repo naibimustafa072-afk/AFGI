@@ -3,11 +3,6 @@
 import React, { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
 interface QueueItem {
   id: string;
   agent_role: string;
@@ -24,8 +19,14 @@ export default function CommandCenterPage() {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(false);
 
+  const getSupabase = () => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    return createClient(url, key);
+  };
+
   const checkAccess = () => {
-    if (password === "AFGI2050") {
+    if (password.trim().toUpperCase() === "AFGI2050") {
       setAuthorized(true);
       fetchQueue();
     } else {
@@ -35,6 +36,7 @@ export default function CommandCenterPage() {
 
   const fetchQueue = async () => {
     setLoading(true);
+    const supabase = getSupabase();
     const { data } = await supabase
       .from("ai_approval_queue")
       .select("*")
@@ -44,6 +46,7 @@ export default function CommandCenterPage() {
   };
 
   const handleDecision = async (id: string, decision: "approved" | "rejected") => {
+    const supabase = getSupabase();
     await supabase.from("ai_approval_queue").update({ status: decision }).eq("id", id);
     fetchQueue();
   };
