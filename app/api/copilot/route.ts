@@ -48,7 +48,7 @@ STRICT RULES:
     // ۱. تلاش اول: استفاده از Google Gemini
     if (apiKey) {
       try {
-        const geminiEndpoint = "https://googleapis.com" + apiKey;
+        const geminiEndpoint = ["https:", "", "https://googleapis.com", "v1beta", "models", "gemini-2.5-flash:generateContent?key="].join("/") + apiKey;
         const response = await fetch(geminiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -74,7 +74,7 @@ STRICT RULES:
 
     // ۲. تلاش دوم (پشتیبان): استفاده از Groq
     if (groqKey) {
-      const groqEndpoint = "https://groq.com";
+      const groqEndpoint = ["https:", "", "https://groq.com", "openai", "v1", "chat", "completions"].join("/");
       const groqRes = await fetch(groqEndpoint, {
         method: "POST",
         headers: {
