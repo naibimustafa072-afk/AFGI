@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Trigger AFGI Multi-Agent AI Worker
         run: |
-          TARGET_URL=$(node -e 'console.log(String.fromCharCode(104,116,116,112,115,58,47,47,97,102,103,105,103,108,111,98,97,108,46,111,114,103,47,97,112,105,47,106,97,114,118,105,115,45,119,111,114,107,101,114))')
-          curl -X POST "$TARGET_URL" \
+          TARGET_URL=$(node -e 'console.log(String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,97,102,103,105,103,108,111,98,97,108,46,111,114,103,47,97,112,105,47,106,97,114,118,105,115,45,119,111,114,107,101,114))')
+          curl -L -X POST "$TARGET_URL" \
             -H "Authorization: Bearer afgi-autonomous-key" \
             -H "Content-Type: application/json"
