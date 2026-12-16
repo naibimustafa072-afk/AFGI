@@ -25,21 +25,21 @@ export async function POST(req: Request) {
     const minute = new Date().getUTCMinutes();
     const tasks = [
       {
-        role: "Chief Architect (AFGI Multi-Agent AI)",
+        role: "Chief Architect (Google Gemini AI)",
         type: "infrastructure_blueprint",
         title: "Strategic Infrastructure & Regional Corridor Brief",
         prompt:
           "Generate a concise, high-impact engineering and regional transit update for Afghanistan reconstruction (focusing on Trans-Afghan Railway, CASA-1000, or clean energy corridors) in English and Persian.",
       },
       {
-        role: "Engineering & Translation Officer (AFGI Multilingual AI)",
+        role: "Engineering & Translation Officer (Google Gemini AI)",
         type: "multilingual_digest",
         title: "Trilingual Technical Summary (EN / Dari / Pashto)",
         prompt:
           "Provide a short, professional summary on modern seismic-resistant infrastructure standards for Afghanistan in English, Persian (Dari), and Pashto.",
       },
       {
-        role: "PPP Investment Analyst (AFGI Sovereign Finance AI)",
+        role: "PPP Investment Analyst (Google Gemini AI)",
         type: "investment_model",
         title: "PPP & Diaspora Impact Bond Opportunity",
         prompt:
@@ -51,32 +51,29 @@ export async function POST(req: Request) {
     let aiOutput = "";
     let lastError = "";
 
-    if (process.env.GROQ_API_KEY) {
-      const groqUrl = String.fromCharCode(
-        104,116,116,112,115,58,47,47,97,112,105,46,103,114,111,113,46,99,111,109,47,111,112,101,110,97,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115
-      );
-      const res = await fetch(groqUrl, {
+    if (process.env.GEMINI_API_KEY) {
+      const geminiUrl =
+        String.fromCharCode(
+          104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,50,46,53,45,102,108,97,115,104,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61
+        ) + process.env.GEMINI_API_KEY;
+      const res = await fetch(geminiUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + process.env.GROQ_API_KEY,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [{ role: "user", content: selectedTask.prompt }],
+          contents: [{ parts: [{ text: selectedTask.prompt }] }],
         }),
       });
       if (res.ok) {
         const data = await res.json();
-        aiOutput = data?.choices?.[0]?.message?.content || "";
+        aiOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       } else {
-        lastError = "Groq error: " + (await res.text());
+        lastError = "Gemini error: " + (await res.text());
       }
     }
 
     if (!aiOutput) {
       return NextResponse.json(
-        { error: lastError || "GROQ_API_KEY missing in Vercel" },
+        { error: lastError || "GEMINI_API_KEY not loaded yet" },
         { status: 500 }
       );
     }
