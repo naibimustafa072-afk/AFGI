@@ -13,7 +13,7 @@ COMMANDER_PIN = (os.environ.get("COMMANDER_PIN") or "2040").strip()
 
 def call_ai(prompt: str) -> str:
     if GEMINI_API_KEY:
-        for model in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-pro"]:
+        for model in ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"]:
             try:
                 url = "https://" + "generativelanguage.googleapis." + f"com/v1beta/models/{model}:generateContent?key=" + GEMINI_API_KEY
                 payload = {
@@ -33,16 +33,20 @@ def call_ai(prompt: str) -> str:
 
     if GROQ_API_KEY:
         try:
-            url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
+            models_res = requests.get("https://" + "api.groq." + "com/openai/v1/models", headers=headers, timeout=30)
+            active_models = [m["id"] for m in models_res.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"]]
+            chosen_model = active_models[0] if active_models else "openai/gpt-oss-120b"
+
+            url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
             payload = {
-                "model": "llama-3.1-8b-instant",
+                "model": chosen_model,
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"}
             }
             res = requests.post(url, headers=headers, json=payload, timeout=90)
             if res.status_code == 200:
-                print("✅ Connected via Groq Llama-3.3")
+                print(f"✅ Connected via Groq ({chosen_model})")
                 return res.json()["choices"][0]["message"]["content"]
             else:
                 print(f"Groq error {res.status_code}: {res.text}")
