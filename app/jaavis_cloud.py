@@ -13,7 +13,7 @@ COMMANDER_PIN = (os.environ.get("COMMANDER_PIN") or "2040").strip()
 
 def call_ai(prompt: str) -> str:
     if GEMINI_API_KEY:
-        for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+        for model in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-pro"]:
             try:
                 url = "https://" + "generativelanguage.googleapis." + f"com/v1beta/models/{model}:generateContent?key=" + GEMINI_API_KEY
                 payload = {
@@ -36,7 +36,7 @@ def call_ai(prompt: str) -> str:
             url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
             payload = {
-                "model": "llama-3.3-70b-versatile",
+                "model": "llama-3.1-8b-instant",
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"}
             }
