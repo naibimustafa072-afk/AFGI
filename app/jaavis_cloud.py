@@ -36,13 +36,14 @@ def call_ai(prompt: str) -> str:
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
             models_res = requests.get("https://" + "api.groq." + "com/openai/v1/models", headers=headers, timeout=30)
             active_models = [m["id"] for m in models_res.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"]]
-            chosen_model = active_models[0] if active_models else "openai/gpt-oss-120b"
+            preferred = [m for m in active_models if "llama-3.3" in m or "qwen" in m or "gpt-oss" in m]
+            chosen_model = preferred[0] if preferred else (active_models[0] if active_models else "llama-3.3-70b-versatile")
 
             url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
             payload = {
                 "model": chosen_model,
                 "messages": [{"role": "user", "content": prompt}],
-                "response_format": {"type": "json_object"}
+                "temperature": 0.4
             }
             res = requests.post(url, headers=headers, json=payload, timeout=90)
             if res.status_code == 200:
