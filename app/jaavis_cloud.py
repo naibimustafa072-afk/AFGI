@@ -18,7 +18,7 @@ def call_ai(prompt: str) -> str:
                 url = "https://" + "generativelanguage.googleapis." + f"com/v1beta/models/{model}:generateContent?key=" + GEMINI_API_KEY
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.4, "responseMimeType": "application/json"}
+                    "generationConfig": {"maxOutputTokens": 8192, "temperature": 0.4, "responseMimeType": "application/json"}
                 }
                 res = requests.post(url, json=payload, timeout=90)
                 if res.status_code == 200:
