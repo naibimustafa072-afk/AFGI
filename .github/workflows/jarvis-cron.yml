@@ -1,17 +1,32 @@
-name: Jarvis 24/7 Autonomous Worker
+name: JAAVIS 24/7 Sovereign Autopilot
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
-  wake-jarvis:
+  run-jaavis:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger AFGI Multi-Agent AI Worker
-        run: |
-          TARGET_URL=$(node -e 'console.log(String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,97,102,103,105,103,108,111,98,97,108,46,111,114,103,47,97,112,105,47,106,97,114,118,105,115,45,119,111,114,107,101,114))')
-          curl -L -X POST "$TARGET_URL" \
-            -H "Authorization: Bearer afgi-autonomous-key" \
-            -H "Content-Type: application/json"
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install requests
+
+      - name: Run JAAVIS Autonomous Brain
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COMMANDER_PIN: ${{ secrets.COMMANDER_PIN }}
+        run: python app/jaavis_cloud.py
