@@ -1,43 +1,56 @@
-import os
 import json
 import time
 import requests
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
-TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
-COMMANDER_PIN = os.environ.get("COMMANDER_PIN", "2040")
+GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
+GROQ_API_KEY = (os.environ.get("GROQ_API_KEY") or "").strip()
+SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").strip()
+SUPABASE_KEY = (os.environ.get("SUPABASE_KEY") or "").strip()
+TELEGRAM_BOT_TOKEN = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+TELEGRAM_CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+COMMANDER_PIN = (os.environ.get("COMMANDER_PIN") or "2040").strip()
 
 def call_ai(prompt: str) -> str:
     if GEMINI_API_KEY:
-        try:
-            url = "https://" + "generativelanguage.googleapis." + "com/v1beta/models/gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
-            payload = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.4, "responseMimeType": "application/json"}
-            }
-            res = requests.post(url, json=payload, timeout=90)
-            if res.status_code == 200:
-                return res.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception as e:
-            print("Gemini fallback:", e)
+        for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+            try:
+                url = f"https://googleapis.com{model}:generateContent?key={GEMINI_API_KEY}"
+                payload = {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.4, "responseMimeType": "application/json"}
+                }
+                res = requests.post(url, json=payload, timeout=90)
+                if res.status_code == 200:
+                    print(f"✅ Connected via Gemini ({model})")
+                    return res.json()["candidates"][0]["content"]["parts"][0]["text"]
+                else:
+                    print(f"Gemini {model} error {res.status_code}: {res.text}")
+            except Exception as e:
+                print(f"Gemini {model} exception:", e)
+    else:
+        print("⚠️ GEMINI_API_KEY is empty in Secrets!")
 
     if GROQ_API_KEY:
-        url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
-        headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
-        payload = {
-            "model": "llama-3.3-70b-versatile",
-            "messages": [{"role": "user", "content": prompt}],
-            "response_format": {"type": "json_object"}
-        }
-        res = requests.post(url, headers=headers, json=payload, timeout=90)
-        if res.status_code == 200:
-            return res.json()["choices"][0]["message"]["content"]
+        try:
+            url = "https://groq.com"
+            headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
+            payload = {
+                "model": "llama-3.3-70b-versatile",
+                "messages": [{"role": "user", "content": prompt}],
+                "response_format": {"type": "json_object"}
+            }
+            res = requests.post(url, headers=headers, json=payload, timeout=90)
+            if res.status_code == 200:
+                print("✅ Connected via Groq Llama-3.3")
+                return res.json()["choices"][0]["message"]["content"]
+            else:
+                print(f"Groq error {res.status_code}: {res.text}")
+        except Exception as e:
+            print("Groq exception:", e)
+    else:
+        print("⚠️ GROQ_API_KEY is empty in Secrets!")
 
-    raise Exception("AI connection failed")
+    raise Exception("AI connection failed - Check API keys in GitHub Secrets")
 
 def run_autonomous_cycle():
     prompt = """
@@ -73,7 +86,7 @@ def run_autonomous_cycle():
         "summary_ru": data.get("ru"),
     }
 
-    base_url = "https://" + "api.telegram." + "org/bot" + TELEGRAM_BOT_TOKEN
+    base_url = f"https://telegram.org{TELEGRAM_BOT_TOKEN}"
     msg = (
         f"🛰️ **گزارش خودکار ۸ زبانه JAAVIS | تایید سرپرست**\n\n"
         f"📌 **طرح:** {record['topic']} ({record['sector']})\n"
@@ -88,7 +101,8 @@ def run_autonomous_cycle():
         f"🔐 برای انتشار روی سایت بفرستید: `/approve {COMMANDER_PIN}`\n"
         f"❌ برای رد کردن بفرستید: `/reject`"
     )
-    requests.post(f"{base_url}/sendMessage", json={"chat_id": TELEGRAM_CHAT_ID, "text": msg, "parse_mode": "Markdown"})
+    tg_res = requests.post(f"{base_url}/sendMessage", json={"chat_id": TELEGRAM_CHAT_ID, "text": msg, "parse_mode": "Markdown"})
+    print("Telegram status:", tg_res.status_code, tg_res.text)
 
     last_id = 0
     init = requests.get(f"{base_url}/getUpdates").json()
@@ -106,7 +120,8 @@ def run_autonomous_cycle():
                 if txt == f"/approve {COMMANDER_PIN}":
                     endpoint = f"{SUPABASE_URL.rstrip('/')}/rest/v1/afgi_intelligence"
                     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json"}
-                    requests.post(endpoint, headers=headers, json=record)
+                    db_res = requests.post(endpoint, headers=headers, json=record)
+                    print("Supabase status:", db_res.status_code, db_res.text)
                     requests.post(f"{base_url}/sendMessage", json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ با امضای سرپرست به ۸ زبان در سایت AFGIGlobal.org منتشر شد!"})
                     return
                 elif txt.lower() == "/reject":
