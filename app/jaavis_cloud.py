@@ -14,7 +14,7 @@ def call_ai(prompt: str) -> str:
     if GEMINI_API_KEY:
         for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
             try:
-                url = f"https://googleapis.com{model}:generateContent?key={GEMINI_API_KEY}"
+                url = "https://" + "generativelanguage.googleapis." + f"com/v1beta/models/{model}:generateContent?key=" + GEMINI_API_KEY
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
                     "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.4, "responseMimeType": "application/json"}
@@ -32,7 +32,7 @@ def call_ai(prompt: str) -> str:
 
     if GROQ_API_KEY:
         try:
-            url = "https://groq.com"
+            url = "https://" + "api.groq." + "com/openai/v1/chat/completions"
             headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
             payload = {
                 "model": "llama-3.3-70b-versatile",
@@ -86,7 +86,7 @@ def run_autonomous_cycle():
         "summary_ru": data.get("ru"),
     }
 
-    base_url = f"https://telegram.org{TELEGRAM_BOT_TOKEN}"
+    base_url = "https://" + "api.telegram." + "org/bot" + TELEGRAM_BOT_TOKEN
     msg = (
         f"🛰️ **گزارش خودکار ۸ زبانه JAAVIS | تایید سرپرست**\n\n"
         f"📌 **طرح:** {record['topic']} ({record['sector']})\n"
