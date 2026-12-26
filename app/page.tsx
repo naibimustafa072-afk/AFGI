@@ -9,3 +9,8 @@ export default function Home() {
     </>
   );
 }
+import LiveIntelligence from "@/components/LiveIntelligence";
+
+export default function Home() {
+return <LiveIntelligence />;
+}
