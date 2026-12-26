@@ -1,240 +1,402 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import styles from "./LiveIntelligence.module.css";
 
-interface ProjectItem {
-  id: number;
-  title: string;
-  sector: string;
-  summary_fa: string;
-  summary_en: string;
-  summary_ps: string;
-  summary_de: string;
-}
+const provinces = [
+"Kabul", "Herat", "Balkh", "Kandahar", "Nangarhar",
+"Badakhshan", "Baghlan", "Bamyan", "Daykundi", "Farah",
+"Faryab", "Ghazni", "Ghor", "Helmand", "Jawzjan",
+"Khost", "Kunar", "Kunduz", "Laghman", "Logar",
+"Nimroz", "Nuristan", "Paktia", "Paktika", "Panjshir",
+"Parwan", "Samangan", "Sar-e Pol", "Takhar",
+"Uruzgan", "Wardak", "Zabul", "Kapisa", "Badghis"
+];
+
+const navigation = [
+{ name: "Overview", icon: "◈" },
+{ name: "Infrastructure", icon: "⌘" },
+{ name: "Energy & Power", icon: "ϟ" },
+{ name: "Security Center", icon: "⬡" },
+{ name: "Investor Center", icon: "◇" },
+{ name: "AI Workflows", icon: "✧" },
+{ name: "Analytics", icon: "▥" },
+{ name: "Data Streams", icon: "⌁" },
+{ name: "Automations", icon: "⚙" },
+{ name: "Predictions", icon: "◉" },
+{ name: "Alerts & Logs", icon: "⚠" }
+];
+
+type SystemHealth = {
+core: boolean;
+ai: boolean;
+db: boolean;
+};
 
 export default function LiveIntelligence() {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [liveStats, setLiveStats] = useState({
-    energy: "1,420 MW",
-    security: "PROTECTED",
-    investment: "4.85B USD",
-    system: "ONLINE",
-    hub: "Munich Executive Hub • Supabase Sync"
-  });
+const [activeTab, setActiveTab] = useState("Overview");
+const [province, setProvince] = useState("Kabul");
+const [aiReport, setAiReport] = useState(
+"AFGI Intelligence Core is ready. Select a province to begin an analysis."
+);
+const [analyzing, setAnalyzing] = useState(false);
+const [error, setError] = useState("");
+const [health, setHealth] = useState<SystemHealth>({
+core: false,
+ai: false,
+db: false
+});
 
-  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const triggerAutonomousAI = useCallback(async () => {
+if (analyzing) return;
 
-  useEffect(() => {
-    async function fetchLiveSystems() {
-      try {
-        const localRes = await fetch("http://localhost:8787/api/dashboard", {
-          cache: "no-store",
-          signal: AbortSignal.timeout(2500)
-        });
-        if (localRes.ok) {
-          const d = await localRes.json();
-          setLiveStats({
-            energy: (d.energy?.output_mw ?? "1,420") + " MW",
-            security: d.security?.status ?? "PROTECTED",
-            investment: (d.investment?.confirmed_total ?? "4.85B") + " " + (d.investment?.currency ?? "USD"),
-            system: d.system?.status ?? "ONLINE",
-            hub: "AFGI Super Core Connected • Mustafa Naibi"
-          });
-        }
-      } catch {}
+setAnalyzing(true);
+setError("");
 
-      try {
-        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-          const res = await fetch(
-            `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/afgi_intelligence?select=*&order=created_at.desc`,
-            {
-              headers: {
-                apikey: SUPABASE_ANON_KEY,
-                Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-              }
-            }
-          );
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            setProjects(data);
-          }
-        }
-      } catch (err) {
-        console.error("AFGI Intelligence Sync:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
+try {
+const response = await fetch("/api/multi-ai", {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+province,
+prompt:
+Analyze infrastructure, energy, transportation, +
+investment opportunities and development priorities +
+for ${province}, Afghanistan. Return a factual report.`
+})
+});
 
-    fetchLiveSystems();
-    const timer = setInterval(fetchLiveSystems, 15000);
-    return () => clearInterval(timer);
-  }, [SUPABASE_URL, SUPABASE_ANON_KEY]);
+if (!response.ok) {
+throw new Error(AI API returned HTTP${response.status}`);
+}
 
-  const cardStyle: React.CSSProperties = {
-    background: "linear-gradient(145deg, rgba(13, 31, 56, 0.92), rgba(6, 15, 30, 0.96))",
-    border: "1px solid rgba(56, 189, 248, 0.28)",
-    borderRadius: "16px",
-    padding: "22px",
-    boxShadow: "0 10px 30px rgba(0, 0, 0, 0.55)",
-    position: "relative",
-    zIndex: 2
-  };
+const data = await response.json();
 
-  return (
-    <section style={{ maxWidth: "1280px", margin: "40px auto", padding: "0 16px", fontFamily: "system-ui, -apple-system, Tahoma, sans-serif" }}>
-      <div
-        style={{
-          background: "radial-gradient(circle at 50% 45%, #071b36 0%, #030914 75%, #010409 100%)",
-          border: "1px solid rgba(56, 189, 248, 0.35)",
-          borderRadius: "24px",
-          padding: "32px 28px",
-          color: "#f8fafc",
-          position: "relative",
-          overflow: "hidden",
-          boxShadow: "0 24px 60px rgba(2, 6, 23, 0.85)"
-        }}
-      >
-        {/* موج آبی نئونی در پس‌زمینه هسته مرکزی */}
-        <svg
-          viewBox="0 0 1200 320"
-          preserveAspectRatio="none"
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.45, pointerEvents: "none", zIndex: 0 }}
-        >
-          <defs>
-            <linearGradient id="afgiCoreWave" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#030914" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon
-            points="0,290 150,255 300,270 460,190 620,215 780,130 960,155 1200,70 1200,320 0,320"
-            fill="url(#afgiCoreWave)"
-          />
-          <polyline
-            points="0,290 150,255 300,270 460,190 620,215 780,130 960,155 1200,70"
-            fill="none"
-            stroke="#38bdf8"
-            strokeWidth="2.5"
-          />
-        </svg>
+if (!data.analysis || typeof data.analysis !== "string") {
+throw new Error("Invalid AI API response.");
+}
 
-        {/* هدر هسته فرماندهی */}
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "16px",
-            borderBottom: "1px solid rgba(56, 189, 248, 0.2)",
-            paddingBottom: "20px",
-            marginBottom: "28px"
-          }}
-        >
-          <div>
-            <span style={{ fontSize: "11px", letterSpacing: "2.5px", color: "#38bdf8", fontWeight: 700, display: "block", marginBottom: "6px" }}>
-              AFGI CENTRAL INTELLIGENCE CORE • LIVE TELEMETRY
-            </span>
-            <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#ffffff", margin: 0, display: "flex", alignItems: "center", gap: "10px" }}>
-              <span>🌐</span> AFGI Live Infrastructure Intelligence
-            </h2>
-          </div>
+setAiReport(data.analysis);
 
-          <div
-            style={{
-              background: "rgba(16, 185, 129, 0.14)",
-              border: "1px solid rgba(16, 185, 129, 0.45)",
-              color: "#34d399",
-              padding: "8px 16px",
-              borderRadius: "999px",
-              fontSize: "12px",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              boxShadow: "0 0 20px rgba(16, 185, 129, 0.2)"
-            }}
-          >
-            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", boxShadow: "0 0 10px #10b981" }} />
-            Verified by Supreme Commander: Mustafa Naibi
-          </div>
-        </div>
+setHealth({
+core: true,
+ai: true,
+db: data.databaseConnected === true
+});
+} catch (err) {
+setError(
+err instanceof Error
+? err.message
+: "Unable to connect to AFGI AI."
+);
 
-        {/* ۴ کارت فرماندهی تیره و درخشنده */}
-        <div
-          dir="rtl"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "18px",
-            textAlign: "right",
-            position: "relative",
-            zIndex: 2
-          }}
-        >
-          <div style={cardStyle}>
-            <div style={{ color: "#38bdf8", fontSize: "13px", fontWeight: 700, letterSpacing: "0.5px" }}>⚡ ENERGY & POWER</div>
-            <div style={{ fontSize: "30px", fontWeight: 800, color: "#ffffff", margin: "12px 0" }}>{liveStats.energy}</div>
-            <div style={{ color: "#34d399", fontSize: "12.5px", fontWeight: 600 }}>● ظرفیت تولید برق متصل به شبکه</div>
-            <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "8px" }}>شبکه‌های فعال: ۶ شبکه منطقه‌ای</div>
-          </div>
+setHealth({
+core: false,
+ai: false,
+db: false
+});
+} finally {
+setAnalyzing(false);
+}
+}, [province, analyzing]);
 
-          <div style={cardStyle}>
-            <div style={{ color: "#38bdf8", fontSize: "13px", fontWeight: 700, letterSpacing: "0.5px" }}>🛡 SECURITY CENTER</div>
-            <div style={{ fontSize: "30px", fontWeight: 800, color: "#34d399", margin: "12px 0" }}>{liveStats.security}</div>
-            <div style={{ color: "#e2e8f0", fontSize: "12.5px", fontWeight: 600 }}>● هشدارهای فعال: ۰ (کاملاً امن)</div>
-            <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "8px" }}>رمزنگاری: TLS 1.3 • قفل هویت</div>
-          </div>
+useEffect(() => {
+const controller = new AbortController();
 
-          <div style={cardStyle}>
-            <div style={{ color: "#38bdf8", fontSize: "13px", fontWeight: 700, letterSpacing: "0.5px" }}>💰 INVESTOR CENTER</div>
-            <div style={{ fontSize: "30px", fontWeight: 800, color: "#ffffff", margin: "12px 0" }}>{liveStats.investment}</div>
-            <div style={{ color: "#fbbf24", fontSize: "12.5px", fontWeight: 600 }}>● ۲۸ پروژه ملی آماده اجرا</div>
-            <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "8px" }}>سرمایه‌گذاران تاییدشده: ۱۴۲</div>
-          </div>
+async function checkHealth() {
+try {
+const response = await fetch("/api/health", {
+signal: controller.signal,
+cache: "no-store"
+});
 
-          <div style={cardStyle}>
-            <div style={{ color: "#38bdf8", fontSize: "13px", fontWeight: 700, letterSpacing: "0.5px" }}>🌐 LIVE MONITORING</div>
-            <div style={{ fontSize: "30px", fontWeight: 800, color: "#34d399", margin: "12px 0" }}>{liveStats.system}</div>
-            <div style={{ color: "#e2e8f0", fontSize: "12.5px", fontWeight: 600 }}>{liveStats.hub}</div>
-            <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "8px" }}>AI Core: Ollama qwen3:4b Neural</div>
-          </div>
-        </div>
+if (!response.ok) return;
 
-        {/* طرح‌های استراتژیک ثبت‌شده در پایگاه داده (در صورت وجود) */}
-        {!loading && projects.length > 0 && (
-          <div
-            style={{
-              position: "relative",
-              zIndex: 2,
-              marginTop: "28px",
-              paddingTop: "24px",
-              borderTop: "1px solid rgba(56, 189, 248, 0.2)",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: "16px"
-            }}
-          >
-            {projects.map((item) => (
-              <div key={item.id} style={cardStyle}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                  <h4 style={{ color: "#ffffff", fontWeight: 700, margin: 0 }}>{item.title}</h4>
-                  <span style={{ background: "rgba(14, 165, 233, 0.2)", color: "#38bdf8", fontSize: "11px", fontWeight: 700, padding: "4px 10px", borderRadius: "6px" }}>
-                    {item.sector || "Infrastructure"}
-                  </span>
-                </div>
-                <p style={{ color: "#e2e8f0", fontSize: "13px", lineHeight: 1.7, textAlign: "right" }} dir="rtl">{item.summary_fa}</p>
-                <p style={{ color: "#94a3b8", fontSize: "12.5px", lineHeight: 1.6, marginTop: "8px" }}>{item.summary_en}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
+const data = await response.json();
+
+setHealth({
+core: data.core === true,
+ai: data.ai === true,
+db: data.db === true
+});
+} catch {
+if (!controller.signal.aborted) {
+setHealth({
+core: false,
+ai: false,
+db: false
+});
+}
+}
+}
+
+checkHealth();
+const timer = window.setInterval(checkHealth, 15000);
+
+return () => {
+controller.abort();
+window.clearInterval(timer);
+};
+}, []);
+
+const operationalCount = Object.values(health).filter(Boolean).length;
+
+return (
+<main className={styles.dashboard}>
+<aside className={styles.sidebar}>
+<div>
+<div className={styles.brand}>
+<div className={styles.logo}>A</div>
+<div>
+<strong>AFGI GLOBAL</strong>
+<small>QUANTUM INTELLIGENCE</small>
+</div>
+</div>
+
+<div className={styles.navTitle}>COMMAND CENTER</div>
+
+<nav className={styles.navigation}>
+{navigation.map((item) => (
+<button
+key={item.name}
+onClick={() => setActiveTab(item.name)}
+className={
+activeTab === item.name
+? styles.navActive
+: styles.navItem
+}
+>
+<span>{item.icon}</span>
+{item.name}
+</button>
+))}
+</nav>
+</div>
+
+<div className={styles.aiBox}>
+<div className={styles.aiHeading}>
+<span className={styles.pulse} />
+MULTI-AI CORE
+</div>
+<p>Intelligence Engine</p>
+<small>Connected services are verified by API.</small>
+<button
+onClick={triggerAutonomousAI}
+disabled={analyzing}
+className={styles.syncButton}
+>
+{analyzing ? "PROCESSING..." : "RUN AI ANALYSIS"}
+</button>
+</div>
+
+<div className={styles.sidebarFooter}>
+AFGI GLOBAL © 2026
+<br />
+Intelligent Infrastructure Platform
+</div>
+</aside>
+
+<section className={styles.main}>
+<header className={styles.topbar}>
+<div>
+<div className={styles.eyebrow}>GLOBAL OPERATIONS / AFGANISTAN</div>
+<h1>{activeTab}</h1>
+</div>
+
+<div className={styles.topActions}>
+<span className={styles.status}>
+<span className={styles.pulse} />
+{operationalCount}/3 SERVICES ONLINE
+</span>
+<span className={styles.user}>ADMIN</span>
+</div>
+</header>
+
+<section className={styles.controlBar}>
+<div>
+<label htmlFor="province">TARGET PROVINCE</label>
+<select
+id="province"
+value={province}
+onChange={(e) => setProvince(e.target.value)}
+>
+{provinces.map((item) => (
+<option key={item} value={item}>
+{item}
+</option>
+))}
+</select>
+</div>
+
+<button
+className={styles.primaryButton}
+onClick={triggerAutonomousAI}
+disabled={analyzing}
+>
+{analyzing ? "ANALYZING..." : "✧ GENERATE AI REPORT"}
+</button>
+</section>
+
+<section className={styles.hero}>
+<div className={styles.heroContent}>
+<div className={styles.heroLabel}>
+✦ NATIONAL INTELLIGENCE PLATFORM
+</div>
+
+<h2>
+Building the
+<br />
+<span>Future of Afghanistan.</span>
+</h2>
+
+<p>
+One intelligent platform for infrastructure,
+energy, investment, transportation and
+nationwide digital transformation.
+</p>
+
+<div className={styles.heroActions}>
+<button onClick={triggerAutonomousAI}>
+START INTELLIGENCE ANALYSIS →
+</button>
+<a href="https://www.afgiglobal.org">
+VISIT AFGI GLOBAL
+</a>
+</div>
+</div>
+
+<div className={styles.orbit}>
+<div className={styles.orbitOuter}>
+<div className={styles.orbitInner}>
+<div className={styles.orbitCore}>
+<span>AFGI</span>
+<small>AI CORE</small>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section className={styles.metrics}>
+{[
+{ label: "PROVINCES", value: "34", detail: "National coverage" },
+{ label: "AI ENGINE", value: health.ai ? "ONLINE" : "OFFLINE", detail: "API verified" },
+{ label: "CORE STATUS", value: health.core ? "ONLINE" : "OFFLINE", detail: "Server connection" },
+{ label: "DATABASE", value: health.db ? "ONLINE" : "OFFLINE", detail: "Database connection" }
+ ].map((item) => (
+<article key={item.label} className={styles.metricCard}>
+<small>{item.label}</small>
+<strong>{item.value}</strong>
+<span>{item.detail}</span>
+</article>
+))}
+</section>
+
+<section className={styles.contentGrid}>
+<article className={styles.panel}>
+<div className={styles.panelHeader}>
+<div>
+<small>INTELLIGENCE ENGINE</small>
+<h3>AI Analysis Report</h3>
+</div>
+<span className={styles.liveTag}>
+{analyzing ? "PROCESSING" : "REPORT"}
+</span>
+</div>
+
+<div className={styles.report}>
+{analyzing ? (
+<div className={styles.loading}>
+<span className={styles.pulse} />
+Analyzing {province}...
+</div>
+) : (
+aiReport
+)}
+</div>
+
+{error && (
+<div className={styles.error}>
+Connection error: {error}
+</div>
+)}
+
+<button
+className={styles.textButton}
+onClick={triggerAutonomousAI}
+disabled={analyzing}
+>
+REFRESH ANALYSIS →
+</button>
+</article>
+
+<article className={styles.panel}>
+<div className={styles.panelHeader}>
+<div>
+<small>SYSTEM INFRASTRUCTURE</small>
+<h3>Service Monitoring</h3>
+</div>
+<span className={styles.liveTag}>API STATUS</span>
+</div>
+
+{[
+{ name: "AFGI Core", value: health.core },
+{ name: "Multi-AI Engine", value: health.ai },
+{ name: "Database", value: health.db }
+ ].map((service) => (
+<div className={styles.service} key={service.name}>
+<span>{service.name}</span>
+<span className={service.value ? styles.online : styles.offline}>
+{service.value ? "● ONLINE" : "● OFFLINE"}
+</span>
+</div>
+))}
+
+<p className={styles.monitorNote}>
+Status is based on the health API response.
+No simulated uptime is displayed.
+</p>
+</article>
+</section>
+
+<section className={styles.panel}>
+<div className={styles.panelHeader}>
+<div>
+<small>NATIONAL DEVELOPMENT</small>
+<h3>Strategic Development Modules</h3>
+</div>
+</div>
+
+<div className={styles.modules}>
+{[
+["ϟ", "Energy & Power", "National energy systems"],
+["⌘", "Infrastructure", "Roads, railways and connectivity"],
+["◇", "Investor Center", "Investment opportunities"],
+["✧", "AI Intelligence", "Advanced data analysis"],
+["⬡", "Security Center", "System security monitoring"],
+["▥", "Analytics", "National data intelligence"]
+].map(([icon, title, description]) => (
+<button
+className={styles.moduleCard}
+key={title}
+onClick={() => setActiveTab(title)}
+>
+<span className={styles.moduleIcon}>{icon}</span>
+<strong>{title}</strong>
+<small>{description}</small>
+<span className={styles.moduleArrow}>EXPLORE →</span>
+</button>
+))}
+</div>
+</section>
+
+<footer className={styles.footer}>
+AFGI GLOBAL · INTELLIGENCE FOR A BETTER FUTURE
+<span>COMMAND CENTER v1.0</span>
+</footer>
+</section>
+</main>
+);
 }
