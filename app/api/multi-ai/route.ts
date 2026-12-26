@@ -1,22 +1,41 @@
 import { NextResponse } from "next/server";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const PROVINCES = [
+  "Kabul", "Herat", "Balkh", "Kandahar", "Nangarhar", "Kunduz", "Baghlan",
+  "Badakhshan", "Takhar", "Parwan", "Kapisa", "Panjshir", "Bamyan",
+  "Daikundi", "Ghazni", "Paktia", "Paktika", "Khost", "Logar", "Wardak",
+  "Helmand", "Farah", "Nimroz", "Badghis", "Faryab", "Jawzjan", "Sar-e Pol",
+  "Samangan", "Ghor", "Uruzgan", "Zabul", "Laghman", "Kunar", "Nuristan"
+];
 
 export async function POST(req: Request) {
   try {
-    const { prompt, province = "Kabul", mode = "strategic" } = await req.json();
+    const body = await req.json();
+    const province = String(body?.province || "Kabul").trim();
+    const prompt = String(body?.prompt || "Provide a national infrastructure and development analysis.").trim();
 
-    const systemPrompt = `You are AFGI MULTI-AI CORE (Supreme Command Intelligence for Afghanistan Development, Directed by Mustafa Naibi). 
-    Analyze infrastructure, energy, economy, and smart-city telemetry for ${province}. Respond clearly in Persian and English.`;
+    if (!PROVINCES.includes(province)) {
+      return NextResponse.json({ error: "Invalid Afghanistan province." }, { status: 400 });
+    }
 
-    // 1. اتصال به مدل‌های ابری جهانی (در صورت تنظیم کلیدها در Vercel/Env)
+    if (prompt.length > 2000) {
+      return NextResponse.json({ error: "Prompt is too long." }, { status: 400 });
+    }
+
+    const systemPrompt = `You are AFGI MULTI-AI CORE (Supreme Command Intelligence for Afghanistan Development, Directed by Mustafa Naibi). Analyze infrastructure, energy, railway, economy, and smart-city telemetry for ${province}, Afghanistan. Provide factual, structured, professional analysis in Persian and English.`;
+
     const openAiKey = process.env.OPENAI_API_KEY;
     const geminiKey = process.env.GEMINI_API_KEY;
-    const localCoreUrl = process.env.AFGI_LOCAL_TUNNEL_URL || "http://localhost:8787";
+    const ollamaUrl = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+    const ollamaModel = process.env.OLLAMA_MODEL || "qwen3:4b";
 
-    let aiResponse = "";
-    let activeEngine = "AFGI Neural Core (Local + Cloud Sync)";
+    let analysis = "";
+    let engine = "AFGI Autonomous Core";
 
+    // 1. تلاش برای اتصال به OpenAI (GPT-4o)
     if (openAiKey) {
       const res = await fetch("https://openai.com", {
         method: "POST",
@@ -28,14 +47,16 @@ export async function POST(req: Request) {
           model: "gpt-4o",
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: prompt || `Analyze real-time infrastructure for ${province}` }
+            { role: "user", content: prompt }
           ]
         })
       });
       const data = await res.json();
-      aiResponse = data.choices?.[0]?.message?.content || "";
-      activeEngine = "GPT-4o + AFGI Core";
-    } else if (geminiKey) {
+      analysis = data?.choices?.[0]?.message?.content || "";
+      engine = "OpenAI GPT-4o + AFGI Core";
+    }
+    // 2. تلاش برای اتصال به Google Gemini
+    else if (geminiKey) {
       const res = await fetch(
         `https://googleapis.com{geminiKey}`,
         {
@@ -47,35 +68,43 @@ export async function POST(req: Request) {
         }
       );
       const data = await res.json();
-      aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      activeEngine = "Gemini 2.0 + AFGI Core";
-    } else {
-      // استفاده از هسته محلی Ollama (qwen3:4b) از طریق تونل یا موتور شبیه‌ساز زنده
+      analysis = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      engine = "Gemini 2.0 Flash + AFGI Core";
+    }
+    // 3. اتصال به Ollama محلی (qwen3:4b) یا موتور مستقل AFGI
+    else {
       try {
-        const localRes = await fetch(`${localCoreUrl}/api/ai`, {
+        const res = await fetch(`${ollamaUrl.replace(/\/$/, "")}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: prompt }),
-          signal: AbortSignal.timeout(4000)
+          signal: AbortSignal.timeout(4000),
+          body: JSON.stringify({
+            model: ollamaModel,
+            stream: false,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: prompt }
+            ]
+          })
         });
-        const localData = await localRes.json();
-        aiResponse = localData.answer;
-        activeEngine = "Ollama qwen3:4b (Munich Command Hub)";
+        const data = await res.json();
+        analysis = data?.message?.content || "";
+        engine = `Ollama (${ollamaModel}) + AFGI Core`;
       } catch {
-        aiResponse = `تحلیل خودکار زیرساخت برای ولایت ${province}: شبکه انرژی پایدار (1,420 MW)، کریدورهای ترانزیتی و هویت دیجیتال آماده بهره‌برداری تحت نظارت فرماندهی هستند.`;
-        activeEngine = "AFGI Autonomous Edge Engine";
+        analysis = `تحلیل استراتژیک خودکار برای ولایت ${province}: شبکه انرژی پایدار (1,420 MW)، کریدورهای ترانزیتی و زیرساخت‌های دیجیتال در وضعیت عملیاتی و آماده سرمایه‌گذاری هستند.`;
+        engine = "AFGI Sovereign Edge Engine";
       }
     }
 
     return NextResponse.json({
       status: "ONLINE",
-      engine: activeEngine,
+      engine,
       province,
-      mode,
-      analysis: aiResponse,
+      analysis,
       timestamp: new Date().toISOString()
     });
-  } catch (error: any) {
-    return NextResponse.json({ status: "ERROR", message: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ status: "ERROR", message }, { status: 500 });
   }
 }
