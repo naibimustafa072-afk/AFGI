@@ -1,11 +1,5 @@
-import HomePage from "@/components/home-page";
-import LiveIntelligence from "@/components/LiveIntelligence";
+﻿import AFGIGlobalHome from "./afgi-global-home";
 
 export default function Home() {
-  return (
-    <>
-      <HomePage />
-      <LiveIntelligence />
-    </>
-  );
+  return <AFGIGlobalHome />;
 }
