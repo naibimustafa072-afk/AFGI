@@ -398,3 +398,38 @@ html[dir="rtl"] .network-lines { transform: scaleX(-1); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* === AFGI MODERN CYBER INFRASTRUCTURE THEME === */
+:root {
+  --bg-primary: #060913;
+  --accent-cyan: #00d2ff;
+  --glass-bg: rgba(15, 23, 42, 0.7);
+  --glass-border: rgba(56, 189, 248, 0.25);
+}
+
+html, body {
+  background-color: var(--bg-primary) !important;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(58, 123, 213, 0.1) 0%, transparent 45%) !important;
+  color: #f8fafc !important;
+}
+
+section, article, div[class*="card"], div[class*="Card"], div[class*="panel"], div[class*="box"] {
+  background-color: var(--glass-bg) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+}
+
+section:hover, div[class*="card"]:hover, div[class*="Card"]:hover {
+  border-color: rgba(0, 210, 255, 0.6) !important;
+  box-shadow: 0 0 25px rgba(0, 210, 255, 0.15) !important;
+}
+
+h1, h2, h3 {
+  background: linear-gradient(90deg, #ffffff 0%, #38bdf8 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
