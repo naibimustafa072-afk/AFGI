@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 const PROVINCES = [
   "Kabul",
@@ -137,7 +137,7 @@ export default function MasterPlanPage() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId = 0;
+    let animationFrameId: number;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -242,9 +242,10 @@ export default function MasterPlanPage() {
   const calculatedReadiness = Math.min(100, Math.round((currentPhase.readiness * simulationBoost) / 75));
   const neuralIndex = Math.min(100, Math.round(simulationBoost * 0.98));
 
-  return (
-    <div
-      style={{
+  return React.createElement(
+    "div",
+    {
+      style: {
         position: "relative",
         minHeight: "100vh",
         width: "100%",
@@ -252,19 +253,21 @@ export default function MasterPlanPage() {
         color: "#f1f5f9",
         fontFamily: "system-ui, -apple-system, sans-serif",
         overflowX: "hidden",
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: "none",
-        }}
-      />
-      <main
-        style={{
+      },
+    },
+    React.createElement("canvas", {
+      ref: canvasRef,
+      style: {
+        position: "fixed",
+        inset: 0,
+        zIndex: 0,
+        pointerEvents: "none",
+      },
+    }),
+    React.createElement(
+      "main",
+      {
+        style: {
           position: "relative",
           zIndex: 10,
           maxWidth: "1280px",
@@ -273,11 +276,12 @@ export default function MasterPlanPage() {
           display: "flex",
           flexDirection: "column",
           gap: "28px",
-        }}
-      >
-        <section
-          id="readiness"
-          style={{
+        },
+      },
+      React.createElement(
+        "section",
+        {
+          style: {
             borderRadius: "16px",
             border: "1px solid rgba(6, 182, 212, 0.35)",
             backgroundColor: "rgba(2, 6, 23, 0.8)",
@@ -288,134 +292,43 @@ export default function MasterPlanPage() {
             justifyContent: "space-between",
             alignItems: "center",
             gap: "16px",
-          }}
-        >
-          <div>
-            <p style={{ margin: 0, fontSize: "12px", letterSpacing: "0.14em", color: "#22d3ee", fontFamily: "monospace" }}>
-              AFGI MASTER PLAN // {upperProv}
-            </p>
-            <h1 style={{ margin: "8px 0 0", fontSize: "clamp(1.6rem, 3vw, 2.4rem)" }}>National smart-city operating plan</h1>
-          </div>
-          <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "12px", color: "#94a3b8" }}>
-            Planning province
-            <select
-              value={selectedProvince}
-              onChange={(event) => setSelectedProvince(event.target.value)}
-              style={{ minWidth: "240px", padding: "10px 12px", borderRadius: "10px", border: "1px solid rgba(56, 189, 248, 0.45)", background: "#020617", color: "#f8fafc" }}
-            >
-              {PROVINCES.map((province) => (
-                <option key={province} value={province}>{province}</option>
-              ))}
-            </select>
-          </label>
-        </section>
+          },
+        },
+        React.createElement(
+          "div",
+          null,
 
-        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "14px" }}>
-          {[
-            ["Power output", liveStats.powerOutput.toFixed(1) + " MW"],
-            ["Active sensors", liveStats.activeSensors.toLocaleString()],
-            ["AI decisions", liveStats.aiDecisions.toLocaleString()],
-            ["Carbon avoided", liveStats.carbonSaved.toFixed(1) + " t"],
-            ["Neural index", neuralIndex + "%"],
-          ].map(([label, value]) => (
-            <article key={label} style={{ padding: "16px", borderRadius: "14px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid rgba(148, 163, 184, 0.15)" }}>
-              <p style={{ margin: 0, fontSize: "12px", color: "#94a3b8" }}>{label}</p>
-              <strong style={{ display: "block", marginTop: "8px", fontSize: "22px", color: "#e2e8f0" }}>{value}</strong>
-            </article>
-          ))}
-        </section>
-
-        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
-          {PILLARS.map((pillar) => {
-            const selected = pillar.id === activePillar.id;
-            return (
-              <button
-                key={pillar.id}
-                type="button"
-                onClick={() => setActivePillar(pillar)}
-                aria-pressed={selected}
-                style={{
-                  textAlign: "left",
-                  padding: "18px",
-                  borderRadius: "14px",
-                  cursor: "pointer",
-                  color: "#f8fafc",
-                  backgroundColor: selected ? "rgba(6, 182, 212, 0.16)" : "rgba(2, 6, 23, 0.75)",
-                  border: selected ? "1px solid rgba(34, 211, 238, 0.7)" : "1px solid rgba(148, 163, 184, 0.15)",
-                }}
-              >
-                <span style={{ fontFamily: "monospace", fontSize: "12px", color: "#22d3ee" }}>{pillar.code}</span>
-                <h2 style={{ margin: "8px 0", fontSize: "18px" }}>{pillar.title}</h2>
-                <p style={{ margin: 0, color: "#cbd5e1", fontSize: "14px", lineHeight: 1.55 }}>{pillar.desc}</p>
-              </button>
-            );
-          })}
-        </section>
-
-        <section style={{ padding: "22px", borderRadius: "14px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid rgba(148, 163, 184, 0.15)" }}>
-          <p style={{ marginTop: 0, fontFamily: "monospace", fontSize: "12px", color: "#22d3ee" }}>{activePillar.status}</p>
-          <h2 style={{ margin: "0 0 8px" }}>{activePillar.title}</h2>
-          <p style={{ color: "#cbd5e1", lineHeight: 1.6 }}>{activePillar.aiLog}</p>
-          <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#94a3b8" }}>{activePillar.metricLabel}: </span>
-            <strong style={{ color: "#6ee7b7" }}>{activePillar.metricValue}</strong>
-          </p>
-        </section>
-
-        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {PHASES.map((item, index) => (
-              <button
-                key={item.phase}
-                type="button"
-                onClick={() => setActivePhaseIndex(index)}
-                aria-pressed={index === activePhaseIndex}
-                style={{
-                  textAlign: "left",
-                  padding: "14px 16px",
-                  borderRadius: "12px",
-                  cursor: "pointer",
-                  color: "#f8fafc",
-                  backgroundColor: index === activePhaseIndex ? "rgba(16, 185, 129, 0.16)" : "rgba(2, 6, 23, 0.75)",
-                  border: index === activePhaseIndex ? "1px solid rgba(16, 185, 129, 0.55)" : "1px solid rgba(148, 163, 184, 0.15)",
-                }}
-              >
-                {item.phase + ": " + item.name}
-              </button>
-            ))}
-            <label style={{ display: "flex", flexDirection: "column", gap: "8px", color: "#94a3b8", fontSize: "13px" }}>
-              Simulation intensity {simulationBoost}
-              <input
-                type="range"
-                min={40}
-                max={100}
-                value={simulationBoost}
-                onChange={(event) => setSimulationBoost(Number(event.target.value))}
-              />
-            </label>
-            <p style={{ margin: 0, fontFamily: "monospace", fontSize: "13px", color: "#a5f3fc" }}>{liveLogs[liveFeedIndex]}</p>
-          </div>
-          <div style={{ padding: "22px", borderRadius: "14px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid rgba(148, 163, 184, 0.15)" }}>
-            <div style={{ fontSize: "12px", fontFamily: "monospace", color: "#22d3ee", marginBottom: "6px" }}>{currentPhase.timeline}</div>
-            <h3 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "10px" }}>{currentPhase.name}</h3>
-            <p style={{ fontSize: "14px", color: "#cbd5e1", lineHeight: 1.6, marginBottom: "16px" }}>{currentPhase.summary}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "18px" }}>
-              {currentPhase.kpis.map((kpi) => (
-                <span key={kpi} style={{ padding: "6px 12px", borderRadius: "8px", backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.35)", fontSize: "12px", color: "#6ee7b7" }}>
-                  {"✓ " + kpi}
-                </span>
-              ))}
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" }}>
-              <span style={{ color: "#94a3b8" }}>Target Architecture Readiness</span>
-              <span style={{ color: "#38bdf8", fontWeight: 700 }}>{calculatedReadiness + "%"}</span>
-            </div>
-            <div style={{ height: "8px", width: "100%", backgroundColor: "#1e293b", borderRadius: "999px", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: calculatedReadiness + "%", background: "linear-gradient(90deg, #06b6d4, #10b981)" }} />
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
+},
+item.phase + ": " + item.name
+)
+)
+),
+React.createElement(
+"div",
+{ style: { padding: "22px", borderRadius: "14px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid rgba(148, 163, 184, 0.15)" } },
+React.createElement("div", { style: { fontSize: "12px", fontFamily: "monospace", color: "#22d3ee", marginBottom: "6px" } }, currentPhase.timeline),
+React.createElement("h3", { style: { fontSize: "20px", fontWeight: 700, marginBottom: "10px" } }, currentPhase.name),
+React.createElement("p", { style: { fontSize: "14px", color: "#cbd5e1", lineHeight: 1.6, marginBottom: "16px" } }, currentPhase.summary),
+React.createElement(
+"div",
+{ style: { display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "18px" } },
+currentPhase.kpis.map((kpi) =>
+React.createElement("span", { key: kpi, style: { padding: "6px 12px", borderRadius: "8px", backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.35)", fontSize: "12px", color: "#6ee7b7" } }, "✓ " + kpi)
+)
+),
+React.createElement(
+"div",
+{ style: { display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" } },
+React.createElement("span", { style: { color: "#94a3b8" } }, "Target Architecture Readiness"),
+React.createElement("span", { style: { color: "#38bdf8", fontWeight: 700 } }, calculatedReadiness + "%")
+),
+React.createElement(
+"div",
+{ style: { height: "8px", width: "100%", backgroundColor: "#1e293b", borderRadius: "999px", overflow: "hidden" } },
+React.createElement("div", { style: { height: "100%", width: calculatedReadiness + "%", background: "linear-gradient(90deg, #06b6d4, #10b981)" } })
+)
+)
+)
+)
+);
 }

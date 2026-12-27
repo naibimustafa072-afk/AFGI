@@ -107,7 +107,7 @@ export function LeafletDigitalTwin() {
       placeLabels.addTo(map);
 
       corridorsRef.current = twinLines.map(({ category, coordinates }) => {
-        const line = L.polyline(coordinates.map(([lng, lat]): [number, number] => [lat, lng]), {
+        const line = L.polyline(coordinates.map(([lng, lat]) => [lat, lng]), {
           color: colors[category],
           weight: category === "rail" ? 4 : 3,
           opacity: 0.88,
@@ -166,8 +166,7 @@ export function LeafletDigitalTwin() {
         setCenter([currentCenter.lat, currentCenter.lng]);
         setZoom(map!.getZoom());
       };
-      map.on("moveend", updateTelemetry);
-      map.on("zoomend", updateTelemetry);
+      map.on("moveend zoomend", updateTelemetry);
       mapRef.current = map;
       setMapReady(true);
       updateTelemetry();

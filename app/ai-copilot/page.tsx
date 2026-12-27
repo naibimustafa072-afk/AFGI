@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const LeafletDigitalTwin = dynamic(
-  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin),
+  () => import("@/components/leaflet-digital-twin").then((m) => m.LeafletDigitalTwin || m.default),
   { ssr: false }
 );
 
