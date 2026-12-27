@@ -212,8 +212,8 @@ padding: "5px 11px",
 borderRadius: "20px",
 background: isSelected ? current.color : "rgba(4,7,17,0.88)",
 color: isSelected ? "#040711" : "#f8fafc",
-border: 1px solid ${current.color},
-boxShadow: 0 0 18px ${current.color}66,
+border: "1px solid " + current.color,
+boxShadow: "0 0 18px " + current.color + "66",
 fontWeight: 700,
 fontSize: "11px",
 transition: "all 0.2s",
@@ -297,7 +297,7 @@ US Hub: 19ms
 <textarea
 value={prompt}
 onChange={(e) => setPrompt(e.target.value)}
-placeholder={Ask AI about ${selectedNode.name} or global infrastructure...}
+placeholder={"Ask AI about " + selectedNode.name + " or global infrastructure..."}
 style={{ width: "100%", height: "85px", background: "#040711", color: "#f8fafc", border: "1px solid rgba(56,189,248,0.3)", borderRadius: "8px", padding: "10px", fontSize: "12px", resize: "none" }}
 />
 <button
@@ -332,3 +332,4 @@ Coordination Center: Munich, Germany · info@afgiglobal.org
 
 );
 }
+
