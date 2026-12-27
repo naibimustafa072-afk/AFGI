@@ -6,7 +6,7 @@ try {
 const authHeader = req.headers.get("authorization");
 const cronSecret = process.env.CRON_SECRET || "afgi-autonomous-key";
 
-if (authHeader !== Bearer ${cronSecret}) {
+if (authHeader !== `Bearer ${cronSecret}`) {
 return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 
@@ -125,3 +125,4 @@ const msg = err instanceof Error ? err.message : "Unknown error";
 return NextResponse.json({ error: msg }, { status: 500 });
 }
 }
+

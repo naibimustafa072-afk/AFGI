@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -242,7 +242,7 @@ export default function HomePage() {
             <p className="pipeline-disclaimer">{t("pipeline_disclaimer")}</p>
           </div>
         </div>
-      </section>
+
 
       <section className="engineering-section section">
         <div className="container engineering-layout">
@@ -438,3 +438,5 @@ function PortalInquiryDialog({
     </dialog>
   );
 }
+
+
