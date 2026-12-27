@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { LanguageProvider } from "@/components/language-provider";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "leaflet/dist/leaflet.css";
@@ -24,3 +24,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+
