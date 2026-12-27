@@ -151,7 +151,7 @@ export default function AFGIGlobalHome() {
         </div>
       </section>
 
-      <section id="ai">
+            <section id="ai">
         <div className="tag">03 / AFGI ARTIFICIAL INTELLIGENCE</div>
         <h2>مرکز هوش مصنوعی</h2>
         <p className="sub">تحلیل، برنامه‌ریزی و پاسخ‌گویی با مدل‌های هوش مصنوعی</p>
@@ -181,23 +181,31 @@ export default function AFGIGlobalHome() {
           </div>
         </div>
       </section>
-04 / NATIONAL & ECONOMIC DEVELOPMENT
-بخش‌های ملی و اقتصادی
-چهار پایه اصلی برای توسعه افغانستان
-{modules.map(([number,icon,en,fa,desc])=>(
 
-{number}AFGI
-{icon}
-{en}
-{fa}
-{desc}
-آماده اتصال
+      <section id="national">
+        <div className="tag">04 / NATIONAL & ECONOMIC DEVELOPMENT</div>
+        <h2>بخش‌های ملی و اقتصادی</h2>
+        <p className="sub">چهار پایه اصلی برای توسعه افغانستان</p>
 
-))}
-AFGI GLOBAL
-Building a smarter future for Afghanistan
-© AFGI GLOBAL
+        <div className="sectors">
+          {modules.map(([number,icon,en,fa,desc])=>(
+            <article className="sector" key={number}>
+              <div className="number"><span>{number}</span><span>AFGI</span></div>
+              <div className="symbol">{icon}</div>
+              <div className="tag">{en}</div>
+              <h3>{fa}</h3>
+              <p>{desc}</p>
+              <div className="notice">آماده اتصال</div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-
-);
+      <footer>
+        <strong className="gold">AFGI GLOBAL</strong>
+        <span>Building a smarter future for Afghanistan</span>
+        <span>© AFGI GLOBAL</span>
+      </footer>
+    </main>
+  );
 }
