@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-
+import { getSession } from "@/lib/supabase/guard";
 export async function POST(req: Request) {
   try {
+        const { user } = await getSession();
+    if (!user) {
+      return NextResponse.json({ reply: "برای استفاده از دستیار ابتدا وارد حساب شوید." }, { status: 401 });
+    }
     const { message, moduleContext, province } = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -28,7 +32,8 @@ You operate and automate all 10 core modules of AFGI:
 Current Active Module: ${moduleContext || "All 10 Modules"} | Region: ${province || "All Afghanistan"}.
 
 AUTONOMOUS ACTION RULES:
-- When a user or engineer wants to register (join Expert Network, Organization Hub, or Investor Center), collect their Name, Specialty/Sector, Country, and Email, and output a structured registration confirmation block with a unique AFGI-ID.
+- You cannot register anyone or save data. Never issue an AFGI-ID. Send people to /network/engineers/register.
+- When asked to analyze or build a project ...
 - When asked to analyze or build a project across any of the 10 modules, generate a complete, actionable engineering & financial execution plan immediately.
 - Always respond in the exact language the user writes in (English, Dari/Persian, Pashto, etc.).`;
 
