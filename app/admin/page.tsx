@@ -10,7 +10,6 @@ export default async function AdminPage() {
 
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError) throw new Error(`Could not verify session: ${authError.message}`);
   if (!user) redirect("/auth/login?next=%2Fadmin");
 
   const { data: isAdmin, error: roleError } = await supabase.rpc("is_afgi_admin");
