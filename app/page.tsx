@@ -1,4 +1,1 @@
-﻿import AfgiGlobalHome from "./afgi-global-home";
-export default function Page() {
-return ;
-}
+export { default, metadata } from "./world/page";
