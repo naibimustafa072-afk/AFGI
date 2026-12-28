@@ -1,83 +1,104 @@
 import Link from "next/link";
 
-const rad = Math.PI / 180;
-function project(lat: number, lon: number) {
-  const a = lat * rad, o = (lon - 60) * rad, t = 25 * rad;
-  const x = Math.cos(a) * Math.sin(o);
-  const y = Math.cos(t) * Math.sin(a) - Math.sin(t) * Math.cos(a) * Math.cos(o);
-  const z = Math.sin(t) * Math.sin(a) + Math.cos(t) * Math.cos(a) * Math.cos(o);
-  return { x: +(250 + 220 * x).toFixed(1), y: +(250 - 220 * y).toFixed(1), z };
+const land = [
+  "-168,66 -140,70 -95,72 -80,62 -55,52 -75,40 -81,25 -97,26 -105,20 -83,9 -105,22 -124,40 -135,58 -165,55",
+  "-80,9 -60,10 -35,-6 -40,-22 -58,-38 -68,-55 -75,-45 -70,-18 -81,-5",
+  "-55,60 -20,70 -20,82 -60,82 -60,70",
+  "-17,15 -10,30 0,36 32,31 43,12 51,11 40,-5 35,-25 20,-35 12,-17 9,4 -8,5",
+  "-10,36 -9,44 0,50 10,57 5,61 25,71 70,73 140,73 180,68 160,60 140,54 130,42 122,30 108,20 105,9 98,16 92,22 80,8 72,20 57,25 48,30 43,13 35,30 27,37 15,40 5,43",
+  "114,-22 130,-12 142,-11 153,-28 145,-39 131,-32 115,-34",
+].map((s) => s.split(" ").map((p) => p.split(",").map(Number)));
+
+function inside(x: number, y: number, poly: number[][]) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [a, b] = poly[i], [c, d] = poly[j];
+    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit;
+  }
+  return hit;
 }
 
-const dots: { x: number; y: number; z: number }[] = [];
-for (let lat = -75; lat <= 75; lat += 10)
-  for (let lon = -180; lon < 180; lon += 8) {
-    const p = project(lat, lon);
-    if (p.z > 0) dots.push(p);
-  }
+let dots = "";
+for (let lat = -55; lat <= 80; lat += 3)
+  for (let lon = -177; lon < 180; lon += 3)
+    if (land.some((p) => inside(lon, lat, p))) dots += `M${lon + 180} ${85 - lat}h0`;
 
-const kabul = project(34.5, 69.2);
-const cities = [[52.5, 13.4], [48.1, 11.6], [41, 29], [25.2, 55.3], [39.9, 116.4], [28.6, 77.2], [-1.3, 36.8], [35.7, 139.7]]
-  .map(([a, o]) => project(a, o)).filter((p) => p.z > 0);
+const hubs: [string, number, number][] = [["برلین", 13, 52], ["استانبول", 29, 41], ["دبی", 55, 25], ["بیجینگ", 116, 40], ["دهلی", 77, 28], ["تورنتو", -79, 44], ["سیدنی", 151, -34], ["نایروبی", 37, -1]];
+const k = { x: 249, y: 50.5 };
 
-const sections = [
-  ["راه‌آهن و سرک", "طرح‌ها و دانش ترانسپورت", "/master-plan"],
-  ["انرژی و آب", "نقشهٔ مفهومی زیرساخت", "/digital-twin"],
-  ["مهندسان", "دانش خود را ثبت کنید", "/network/engineers/register"],
-  ["همکاران", "دانشگاه‌ها و سازمان‌ها", "/network/partners"],
-  ["آموزش", "اکادمی AFGI", "/academy"],
-  ["دستیار هوشمند", "پس از ورود به حساب", "/ai-copilot"],
+const panels: [string, string, string, string[]][] = [
+  ["🚆", "ترانسپورت", "/master-plan", ["راه‌آهن", "سرک و تونل", "دهلیزهای تجاری"]],
+  ["⚡", "انرژی و آب", "/digital-twin", ["برق آبی و آفتابی", "مدیریت آب", "شبکهٔ برق"]],
+  ["👷", "متخصصان", "/network/engineers", ["ثبت‌نام جهانی", "بررسی پروفایل", "نشان تأیید"]],
+  ["🤝", "همکاری", "/network/partners", ["دانشگاه‌ها", "پژوهشگاه‌ها", "سازمان‌ها"]],
+  ["🤖", "دستیار هوشمند", "/ai-copilot", ["چندزبانه", "طرح اولیه", "نیازمند ورود"]],
+  ["🎓", "آموزش", "/academy", ["اکادمی", "اشتراک دانش", "نشست‌ها"]],
 ];
 
 const css = `
-.w{background:radial-gradient(circle at 70% 10%,#12325c,#050c18 60%);color:#eef5ff;padding:28px 16px 48px}
-.w .in{max-width:1000px;margin:auto}
-.w h1{font-size:clamp(30px,7vw,54px);line-height:1.5;margin:0;color:#fff}
-.w h1 span{color:#6cb6ff}
-.w p{color:#b4c7e0;line-height:2}
-.w svg{width:100%;max-width:520px;display:block;margin:10px auto}
-.w .btn{display:inline-block;background:#2f7de1;color:#fff;border-radius:10px;padding:12px 22px;margin-top:8px}
-.w .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:28px}
-.w .card{background:#0e1f37;border:1px solid #27476f;border-radius:14px;padding:16px;color:#fff}
-.w .card b{display:block;color:#f0c566;font-size:17px}
-.w .card small{color:#b4c7e0}
+.d{background:#040b18;color:#eaf2ff;padding:14px}
+.d .box{background:linear-gradient(160deg,#0d1d36,#081427);border:1px solid #1f3d66;border-radius:14px;padding:14px}
+.d .hero{max-width:1100px;margin:auto}
+.d h1{color:#fff;font-size:clamp(28px,6vw,50px);line-height:1.5;margin:0}
+.d h1 span{color:#5aa9ff}
+.d p{color:#a9bfdc;line-height:1.9}
+.d svg{width:100%;display:block;direction:ltr}
+.d .btn{display:inline-block;background:linear-gradient(90deg,#2f7de1,#7b4ff0);color:#fff;border-radius:9px;padding:11px 22px}
+.d .kpi,.d .grid{display:grid;gap:10px;max-width:1100px;margin:12px auto}
+.d .kpi{grid-template-columns:repeat(3,1fr);text-align:center}
+.d .kpi b{display:block;font-size:26px;color:#6cc4ff}
+.d .grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.d .grid a{color:#fff}
+.d .grid b{font-size:17px}
+.d li{display:flex;justify-content:space-between;border-top:1px solid #1f3d66;padding:7px 0;font-size:13px;color:#b9cbe4}
+.d ul{list-style:none;padding:0;margin:10px 0 0}
 `;
 
-export const metadata = { title: "AFGI — افغانستان و جهان" };
+export const metadata = { title: "AFGI — شبکهٔ جهانی" };
 
 export default function WorldPage() {
   return (
-    <main className="w" dir="rtl">
+    <main className="d" dir="rtl">
       <style>{css}</style>
-      <div className="in">
-        <h1>افغانستان،<br /><span>متصل به جهان</span></h1>
-        <p>یک ابتکار عمومی و غیرتجاری برای گردآوردن دانش، متخصصان و ایده‌ها در زمینهٔ زیرساخت و توسعهٔ پایدار. این پورتال رسمی دولت نیست.</p>
-        <Link className="btn" href="/network/engineers/register">به ما بپیوندید</Link>
-
-        <svg viewBox="0 0 500 500" role="img" aria-label="کرهٔ زمین و پیوند کابل با جهان">
-          <circle cx="250" cy="250" r="222" fill="#07162c" stroke="#2f7de1" />
-          {dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r="2" fill="#3f78b8" />)}
-          {cities.map((c, i) => {
-            const path = `M${kabul.x} ${kabul.y} Q${(kabul.x + c.x) / 2} ${(kabul.y + c.y) / 2 - 60} ${c.x} ${c.y}`;
+      <section className="hero box">
+        <h1>زیرساخت افغانستان<br /><span>در شبکهٔ جهانی دانش</span></h1>
+        <p>ابتکار عمومی و غیرتجاری برای پیوند متخصصان و ایده‌ها. پورتال رسمی دولت نیست.</p>
+        <Link className="btn" href="/network/engineers/register">به شبکه بپیوندید ←</Link>
+        <svg viewBox="0 0 360 145" role="img" aria-label="نقشهٔ جهان و پیوند با کابل">
+          <path d={dots} stroke="#2f66a8" strokeWidth="1.6" strokeLinecap="round" />
+          {hubs.map(([name, lon, lat], i) => {
+            const x = lon + 180, y = 85 - lat;
+            const d = `M${k.x} ${k.y}Q${(x + k.x) / 2} ${Math.min(y, k.y) - 22} ${x} ${y}`;
             return (
-              <g key={i}>
-                <path d={path} fill="none" stroke="#f0c566" opacity="0.6" />
-                <circle cx={c.x} cy={c.y} r="5" fill="#6cb6ff" />
-                <circle r="3" fill="#fff">
-                  <animateMotion dur={`${3 + i * 0.4}s`} repeatCount="indefinite" path={path} />
-                </circle>
+              <g key={name}>
+                <path d={d} fill="none" stroke="#6c8cff" strokeWidth=".6" opacity=".8" />
+                <circle r="1.4" fill="#fff"><animateMotion dur={`${3 + (i % 4)}s`} repeatCount="indefinite" path={d} /></circle>
+                <circle cx={x} cy={y} r="2" fill="#5ac8ff" />
+                <text x={x} y={y + 7} fontSize="4.5" fill="#cfe3ff" textAnchor="middle">{name}</text>
               </g>
             );
           })}
-          <circle cx={kabul.x} cy={kabul.y} r="9" fill="#f0c566" />
+          <circle cx={k.x} cy={k.y} r="3" fill="#f0c566">
+            <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite" />
+          </circle>
+          <text x={k.x} y={k.y + 9} fontSize="5.5" fill="#f0c566" textAnchor="middle">کابل</text>
         </svg>
-        <p>خط‌ها نمایشی‌اند و همکاری رسمی را نشان نمی‌دهند.</p>
+        <p style={{ fontSize: 12 }}>خط‌ها نمایشی‌اند و همکاری رسمی را نشان نمی‌دهند.</p>
+      </section>
 
-        <div className="grid">
-          {sections.map(([title, text, href]) => (
-            <Link key={href} href={href} className="card"><b>{title}</b><small>{text}</small></Link>
-          ))}
-        </div>
+      <div className="kpi">
+        <div className="box"><b>۳۴</b>ولایت</div>
+        <div className="box"><b>۶</b>بخش کاری</div>
+        <div className="box"><b>۱</b>شبکهٔ مشترک</div>
+      </div>
+
+      <div className="grid">
+        {panels.map(([icon, title, href, items]) => (
+          <Link key={href} href={href} className="box">
+            <b>{icon} {title}</b>
+            <ul>{items.map((t) => <li key={t}>{t}<span>←</span></li>)}</ul>
+          </Link>
+        ))}
       </div>
     </main>
   );
