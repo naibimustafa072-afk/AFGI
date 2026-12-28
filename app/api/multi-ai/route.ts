@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
-
+import { getSession } from "@/lib/supabase/guard";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
+        const { user } = await getSession();
+    if (!user) {
+      return NextResponse.json({ analysis: "برای استفاده از هوش مصنوعی ابتدا وارد حساب شوید." }, { status: 401 });
+    }
     const body = await req.json();
     const province = String(body?.province || "Kabul").trim();
     const prompt = String(body?.prompt || "Analyze national infrastructure and smart-city telemetry.").trim();
