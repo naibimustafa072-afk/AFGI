@@ -1,5 +1,24 @@
 export default function PrivacyPage() {
   return (
+          <section className="space-y-2">
+        <h2 className="text-xl font-semibold">5. Anmeldung und Cookies</h2>
+        <p>Für die Anmeldung werden technisch notwendige Cookies gesetzt (§ 25 Abs. 2 TDDDG).</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">6. Kartendienste</h2>
+        <p>Die Kartenansicht (Digital Twin) lädt Inhalte von externen Anbietern (u. a. OpenFreeMap, Amazon Web Services, Esri). Dabei wird Ihre IP-Adresse an diese Anbieter übermittelt.</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">7. Übermittlung in Drittländer und Speicherdauer</h2>
+        <p>Bei der Nutzung von Vercel, Google und anderen Anbietern können Daten in die USA übermittelt werden. Personenbezogene Daten werden gelöscht, wenn sie nicht mehr benötigt werden oder Sie die Löschung verlangen, sofern keine gesetzlichen Pflichten entgegenstehen.</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">8. Beschwerderecht</h2>
+        <p>Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren, z. B. beim Bayerischen Landesamt für Datenschutzaufsicht (BayLDA) in Ansbach.</p>
+      </section>
     <main className="max-w-3xl mx-auto px-6 py-16 space-y-6">
       <h1 className="text-3xl font-bold">Datenschutzerklärung & Privacy Policy</h1>
       <p className="text-neutral-400">
