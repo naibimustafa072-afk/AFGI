@@ -84,6 +84,8 @@ export function SiteFooter() {
           <Link href="/academy">{t("nav_academy")}</Link>
           <Link href="/observatory">{t("nav_observatory")}</Link>
           <Link href="/press">{t("nav_press")}</Link>
+          <Link href="/impressum">Impressum</Link>
+          <Link href="/privacy">Datenschutz</Link>
           <Link href="/admin">{t("admin_title")}</Link>
         </div>
       </div>
