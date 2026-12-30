@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/jarvis-worker", "schedule": "0 5 * * *" }]
+}
